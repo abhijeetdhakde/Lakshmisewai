@@ -9,6 +9,9 @@
   if (PAY.cashOnDelivery) METHODS.push({ id: 'cod', label: 'Cash on Delivery', hint: 'Pay in cash when the order is delivered.', delivery: true });
   if (PAY.cashOnCollection) METHODS.push({ id: 'collection', label: 'Cash on Collection', hint: 'Collect from Lakshmi Sevai (Bhadugaon, Harda) and pay in cash.', delivery: false });
   if (PAY.upi && PAY.upi.enabled) METHODS.push({ id: 'upi', label: 'UPI (manual payment arrangement)', hint: 'You pay by UPI yourself after the order is confirmed. Not processed by this website.', delivery: true });
+  // Offline options. Both are on unless switched off with false in js/config.js.
+  if (PAY.upiOnCollection !== false && PAY.upi && PAY.upi.enabled) METHODS.push({ id: 'upiCollection', label: 'Pay by UPI on collection', hint: 'Collect from Lakshmi Sevai (Bhadugaon, Harda) and pay by UPI at the time of collection.', delivery: false });
+  if (PAY.payLaterInvoice !== false) METHODS.push({ id: 'invoice', label: 'Pay later - invoice (wholesale / regular customers)', hint: 'Request an invoice and pay later. Subject to approval by Lakshmi Sevai; terms are agreed with you.', delivery: true });
 
   var STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
     'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
@@ -28,7 +31,7 @@
 
   function drawSummary() {
     var m = method();
-    var t = LS.totals(details.subtotal, m && !m.delivery && m.id === 'collection' ? 'collection' : 'delivery');
+    var t = LS.totals(details.subtotal, m && !m.delivery ? 'collection' : 'delivery');
     var rows = details.lines.filter(function (l) { return !l.blocked; }).map(function (l) {
       return '<div class="sum-row"><span>' + LS.esc(l.p.name + ' ' + l.v.size) + ' \u00D7 ' + l.qty + '</span><span>' + LS.money(l.total) + '</span></div>';
     }).join('');
@@ -54,8 +57,11 @@
       } else {
         html = '<div class="upi-box">UPI payment details will be shared by Lakshmi Sevai after your order is received. This website does not process or verify payments. Never share your UPI PIN, OTP or banking passwords with anyone.</div>';
       }
-    } else if (m.id === 'collection') {
-      html = '<div class="upi-box">You will collect the order from Lakshmi Sevai, ' + LS.esc(CFG.addressLine || '') + '. Collection time is arranged with the business.</div>';
+    } else if (m.id === 'collection' || m.id === 'upiCollection') {
+      html = '<div class="upi-box">You will collect the order from Lakshmi Sevai, ' + LS.esc(CFG.addressLine || '') + '. Collection time is arranged with the business.' +
+        (m.id === 'upiCollection' ? ' You pay by UPI when you collect. Payment is checked by Lakshmi Sevai manually.' : '') + '</div>';
+    } else if (m.id === 'invoice') {
+      html = '<div class="upi-box"><strong>Pay later by invoice</strong><br>Your order request will include an invoice. Paying later is <strong>subject to approval by Lakshmi Sevai</strong>, who will contact you to agree the payment terms before the order is confirmed.</div>';
     }
     box.innerHTML = html;
   }
@@ -124,13 +130,21 @@
     var u = PAY.upi || {};
     return !!(u.enabled && /^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9]{2,}$/.test(String(u.upiId || '').trim()));
   }
-  function upiUrl(order, t) {
+  var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  var UPI_APPS = [
+    { name: 'Google Pay', prefix: IS_IOS ? 'gpay://upi/pay?' : 'tez://upi/pay?' },
+    { name: 'PhonePe', prefix: 'phonepe://pay?' },
+    { name: 'Paytm', prefix: 'paytmmp://pay?' },
+    { name: 'Other UPI app', prefix: 'upi://pay?' }
+  ];
+  function upiUrl(order, t, prefix) {
     var u = PAY.upi || {};
     var q = 'pa=' + String(u.upiId).trim() +
       '&pn=' + encodeURIComponent(u.payeeName || 'Lakshmi Sevai') +
       (t.shipping.amount !== null ? '&am=' + t.total.toFixed(2) : '') +
       '&cu=INR&tn=' + encodeURIComponent('Order ' + order.orderId);
-    return 'upi://pay?' + q;
+    return (prefix || 'upi://pay?') + q;
   }
   function loadQr(cb) {
     if (window.qrcode) return cb();
@@ -150,8 +164,11 @@
         ? '<p style="margin:4px 0">Amount to pay: <strong>' + LS.money(t.total) + '</strong> &middot; Order ref: <span class="copy-id">' + LS.esc(order.orderId) + '</span></p>'
         : '<p style="margin:4px 0">The total includes shipping that Lakshmi Sevai will confirm. <strong>Please wait for the final amount before paying.</strong></p>') +
       (amountKnown
-        ? '<div class="btn-row" style="margin:8px 0"><a class="btn" href="' + LS.esc(upiUrl(order, t)) + '">Pay with a UPI app</a></div>' +
-          '<p class="muted" style="font-size:.88rem;margin:0 0 8px">On a phone, the button opens your UPI app (GPay, PhonePe, Paytm, BHIM etc.) with the amount and order reference filled in. On a computer, scan the QR code below with your phone.</p>' +
+        ? (IS_MOBILE
+            ? '<p style="margin:8px 0 6px"><strong>Choose your UPI app</strong></p><div class="btn-row" style="margin:0 0 8px">' +
+              UPI_APPS.map(function (a, i) { return '<a class="btn sm' + (i === UPI_APPS.length - 1 ? ' outline' : '') + '" href="' + LS.esc(upiUrl(order, t, a.prefix)) + '">' + LS.esc(a.name) + '</a>'; }).join('') + '</div>' +
+              '<p class="muted" style="font-size:.88rem;margin:0 0 8px">The button opens that app with the amount and order reference filled in. If your app does not open, or the app declines the payment, scan the QR code below from another phone or contact us on WhatsApp.</p>'
+            : '<p class="muted" style="font-size:.88rem;margin:8px 0">Scan the QR code below with GPay, PhonePe, Paytm or any UPI app on your phone. The amount and order reference are filled in.</p>') +
           '<div id="upi-qr" style="width:200px;max-width:100%;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)"></div>'
         : '') +
       (u.showUpiId === true ? '<p style="margin:10px 0 0">UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' + (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') + '</p>' : '') +
@@ -175,6 +192,75 @@
     });
   }
 
+
+  /* ---------- Invoice (layout follows a standard business invoice; print / save as PDF) ---------- */
+  var TERMS = {
+    cod: ['Due on Delivery', 'On delivery'],
+    collection: ['Due on Collection', 'On collection'],
+    upiCollection: ['Due on Collection', 'On collection'],
+    upi: ['Due on Receipt', 'On receipt'],
+    invoice: [null, 'As agreed with Lakshmi Sevai']
+  };
+  function invDate(d) {
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function invoiceHtml(order, t, kind) {
+    var I = CFG.invoice || {}, c = order.customer;
+    var sellerAddr = CFG.fullAddress ? CFG.fullAddress + (CFG.pinCode ? ' - ' + CFG.pinCode : '') : (CFG.addressLine || '');
+    var ids = [];
+    if (I.gstin) ids.push('GSTIN: ' + I.gstin);
+    if (CFG.registrations && CFG.registrations.udyam) ids.push('Udyam Reg. No.: ' + CFG.registrations.udyam);
+    if (CFG.registrations && CFG.registrations.fssai) ids.push('FSSAI Lic. No.: ' + CFG.registrations.fssai);
+    var seller = '<strong class="inv-name">' + LS.esc(CFG.siteName || 'Lakshmi Sevai') + '</strong>' +
+      '<div>' + LS.esc(sellerAddr) + '</div><div>India</div>' +
+      '<div>Phone / WhatsApp: ' + LS.esc(CFG.phoneDisplay || '+91 88159 17136') + '</div>' +
+      (CFG.email ? '<div>' + LS.esc(CFG.email) + '</div>' : '') +
+      ids.map(function (x) { return '<div>' + LS.esc(x) + '</div>'; }).join('');
+    var tm = TERMS[order.paymentId] || ['Due on Receipt', 'On receipt'];
+    var terms = tm[0] || I.payLaterTerms || 'As agreed with Lakshmi Sevai';
+    var when = new Date(order.createdAt || Date.now());
+    var status = kind === 'received' ? 'Order request received' : 'Order request - not yet sent to Lakshmi Sevai';
+    var billAddr = [c.address, c.city, c.state, c.pin].filter(Boolean).join(', ');
+    var ship = c.address ? LS.esc(billAddr) : 'Collection from Lakshmi Sevai<br>' + LS.esc(sellerAddr);
+    var rows = order.items.map(function (i, n) {
+      var line = details.lines.filter(function (l) { return l.sku === i.sku; })[0];
+      var desc = line ? line.p.shortDescription : '';
+      return '<tr><td class="c">' + (n + 1) + '</td><td><strong>' + LS.esc(i.name + ' ' + i.size) + '</strong><div class="inv-sub">' + LS.esc(desc) + ' SKU: ' + LS.esc(i.sku) + '</div></td>' +
+        '<td class="r">' + i.quantity + ' Pack</td><td class="r">' + LS.money(i.unitPrice) + '</td><td class="r">' + LS.money(i.lineTotal) + '</td></tr>';
+    }).join('');
+    var totalTxt = LS.totalLabel(t);
+    var taxRate = typeof I.taxRatePercent === 'number' && I.taxRatePercent > 0 ? I.taxRatePercent : 0;
+    var taxLine = taxRate ? '<tr><td>Includes GST @ ' + taxRate + '%</td><td class="r">' + LS.money(Math.round(t.total * taxRate / (100 + taxRate) * 100) / 100) + '</td></tr>' : '';
+    var tc = I.terms || 'This invoice is for an order request. The order is confirmed only after Lakshmi Sevai confirms availability, shipping and payment with you. Payments are checked manually. See the Return and Refund Policy on our website.';
+    return '<div class="invoice-sheet" id="invoice">' +
+      '<div class="inv-top"><div class="inv-seller">' + seller + '</div><div class="inv-title"><div class="inv-word">INVOICE</div><div class="inv-status">' + LS.esc(status) + '</div></div></div>' +
+      '<div class="inv-meta"><table><tbody>' +
+      '<tr><td>Invoice#</td><td>: <strong>' + LS.esc(order.orderId) + '</strong></td></tr>' +
+      '<tr><td>Invoice Date</td><td>: <strong>' + LS.esc(invDate(when)) + '</strong></td></tr>' +
+      '<tr><td>Terms</td><td>: <strong>' + LS.esc(terms) + '</strong></td></tr>' +
+      '<tr><td>Due Date</td><td>: <strong>' + LS.esc(tm[1] === 'On receipt' ? invDate(when) : tm[1]) + '</strong></td></tr>' +
+      '<tr><td>Payment</td><td>: <strong>' + LS.esc(order.paymentMethod) + '</strong></td></tr>' +
+      '</tbody></table></div>' +
+      '<div class="inv-addr"><div><div class="inv-lbl">Bill To</div><strong>' + LS.esc(c.name) + '</strong><div>Mobile: ' + LS.esc(c.mobile) + '</div>' + (billAddr ? '<div>' + LS.esc(billAddr) + '</div>' : '') + '</div>' +
+      '<div><div class="inv-lbl">Ship To</div><div>' + ship + '</div></div></div>' +
+      '<div class="table-wrap"><table class="inv-items"><thead><tr><th class="c">#</th><th>Item &amp; Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="inv-bottom"><div class="inv-thanks"><p>Thanks for your business.</p><p class="inv-sub"><strong>Terms &amp; Conditions</strong><br>' + LS.esc(tc) + '</p>' +
+      (order.instructions ? '<p class="inv-sub"><strong>Instructions:</strong> ' + LS.esc(order.instructions) + '</p>' : '') + '</div>' +
+      '<div class="inv-totals"><table><tbody>' +
+      '<tr><td>Sub Total</td><td class="r">' + LS.money(t.subtotal) + '</td></tr>' +
+      '<tr><td>Shipping</td><td class="r">' + LS.esc(t.shipping.label) + '</td></tr>' +
+      '<tr class="inv-grand"><td>Total</td><td class="r">' + LS.esc(totalTxt) + '</td></tr>' +
+      taxLine +
+      '<tr class="inv-grand"><td>Balance Due</td><td class="r">' + LS.esc(totalTxt) + '</td></tr>' +
+      '</tbody></table></div></div></div>';
+  }
+  function printInvoice() {
+    document.body.classList.add('print-invoice');
+    var done = function () { document.body.classList.remove('print-invoice'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
   function showResult(kind, order, t, errMsg) {
     var pills = {
       received: '<span class="status-pill ok">Order request received</span>',
@@ -192,7 +278,7 @@
     $('checkout-main').hidden = true;
     var box = $('confirmation');
     box.hidden = false;
-    box.innerHTML = '<div class="card card-pad" style="max-width:760px;margin:24px auto 48px"><h2>' + (kind === 'received' ? 'Thank you, ' + LS.esc(c.name) : 'Order summary') + '</h2>' +
+    box.innerHTML = '<div class="card card-pad no-print" style="max-width:760px;margin:24px auto 24px"><h2>' + (kind === 'received' ? 'Thank you, ' + LS.esc(c.name) : 'Order summary') + '</h2>' +
       '<p>' + pills[kind] + ' &nbsp; Order ref: <span class="copy-id">' + LS.esc(order.orderId) + '</span></p>' + msg[kind] +
       '<div class="table-wrap"><table class="price-table"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' + items + '</tbody></table></div>' +
       '<div class="sum-row"><span>Subtotal</span><strong>' + LS.money(order.subtotal) + '</strong></div>' +
@@ -203,9 +289,12 @@
       (order.paymentId === 'upi' && kind !== 'failed' && upiConfigured() ? upiBlock(order, t) : '') +
       '<div class="btn-row"><a class="btn wa" target="_blank" rel="noopener" href="' + LS.waLink(waTextFor(order, t)) + '">' + LS.waIcon + (kind === 'received' ? 'Also send details on WhatsApp' : 'Send order on WhatsApp') + '</a>' +
       (kind === 'failed' ? '<button class="btn" type="button" id="retry">Try again</button>' : '<a class="btn outline" href="products.html">Continue Shopping</a>') +
-      '<button class="btn outline" type="button" onclick="window.print()">Print summary</button></div></div>';
+      (kind !== 'failed' ? '<button class="btn outline" type="button" id="print-invoice">Download invoice (PDF)</button>' : '') + '</div></div>' +
+      (kind !== 'failed' ? '<div class="invoice-wrap"><h2 class="no-print" style="font-size:1.3rem">Your invoice</h2><p class="muted no-print" style="font-size:.9rem">Tap "Download invoice (PDF)" and choose "Save as PDF" in the print window.</p>' + invoiceHtml(order, t, kind) + '</div>' : '');
     window.scrollTo(0, 0);
     if (order.paymentId === 'upi' && kind !== 'failed' && upiConfigured()) drawQr(order, t);
+    var pi = $('print-invoice');
+    if (pi) pi.addEventListener('click', printInvoice);
     var r = $('retry');
     if (r) r.addEventListener('click', function () { box.hidden = true; $('checkout-main').hidden = false; });
   }

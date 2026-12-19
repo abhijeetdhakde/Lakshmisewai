@@ -33,7 +33,7 @@ window.LS_CONFIG = {
   // Shipping. flatRate: number in INR, or null if charges are decided per order.
   // freeAboveAmount: order subtotal (INR) above which shipping is free, or null.
   "shipping": {
-    "flatRate": null,
+    "flatRate": 70,
     "freeAboveAmount": null,
     "note": "Shipping charges and delivery time are confirmed by Lakshmi Sevai for your location."
   },

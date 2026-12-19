@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /lakshmi-sevai/cart.html
+Disallow: /lakshmi-sevai/checkout.html
+Disallow: /lakshmi-sevai/product.html
+
+Sitemap: https://YOUR-USERNAME.github.io/lakshmi-sevai/sitemap.xml

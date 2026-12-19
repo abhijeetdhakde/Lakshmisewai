@@ -1,0 +1,67 @@
+// ============================================================
+//  LAKSHMI SEVAI - SITE SETTINGS
+//  Edit the values below. Keep the quotes and commas.
+//  Only full-line // comments are allowed in this file
+//  (tools/build.py reads it too).
+//  After changing siteUrl / shipping, run: python3 tools/build.py
+// ============================================================
+window.LS_CONFIG = {
+  "siteName": "Lakshmi Sevai",
+
+  // Final public address of the website, with no trailing slash.
+  // GitHub Pages example: https://YOUR-USERNAME.github.io/lakshmi-sevai
+  // Custom domain example: https://www.yourdomain.in
+  "siteUrl": "https://YOUR-USERNAME.github.io/lakshmi-sevai",
+
+  // WhatsApp number in international format, digits only.
+  "whatsappNumber": "918815917136",
+  "phoneDisplay": "+91 88159 17136",
+
+  // Unknown details are left blank on purpose. Fill in only what is true.
+  "email": "",
+  "addressLine": "Bhadugaon, Harda, Madhya Pradesh, India",
+  "fullAddress": "",
+  "pinCode": "",
+  "businessHours": "",
+
+  // Verified registration numbers only. Leave blank if unsure.
+  "registrations": {
+    "udyam": "",
+    "fssai": ""
+  },
+
+  // Shipping. flatRate: number in INR, or null if charges are decided per order.
+  // freeAboveAmount: order subtotal (INR) above which shipping is free, or null.
+  "shipping": {
+    "flatRate": null,
+    "freeAboveAmount": null,
+    "note": "Shipping charges and delivery time are confirmed by Lakshmi Sevai for your location."
+  },
+
+  // Payment options shown at checkout. Set to false anything you do not offer.
+  // No online payment gateway is used. UPI is a manual arrangement.
+  "payments": {
+    "cashOnDelivery": true,
+    "cashOnCollection": true,
+    "upi": {
+      "enabled": true,
+      // Your real UPI ID, e.g. name@bank. Leave blank until you have it.
+      "upiId": "",
+      "payeeName": "Lakshmi Sevai",
+      // Optional path to your UPI QR image, e.g. assets/upi-qr.png
+      "qrImage": ""
+    }
+  },
+
+  // Order submission endpoint (see README, "Order endpoint").
+  // Example: a Google Apps Script web app URL. Leave blank to disable
+  // online submission (checkout then offers only the WhatsApp handoff).
+  "orderEndpoint": "",
+
+  // Google Analytics 4 measurement ID such as G-XXXXXXXXXX. Blank = off.
+  "analyticsId": "",
+
+  // Google Search Console HTML-tag verification code (content value only).
+  // Blank = off. Run build.py after setting it.
+  "googleSiteVerification": ""
+};

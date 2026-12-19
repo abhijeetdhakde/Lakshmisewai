@@ -1,0 +1,212 @@
+/* Lakshmi Sevai - checkout: validation, order submission to a configurable endpoint, WhatsApp handoff */
+(function () {
+  'use strict';
+  var LS = window.LS, CFG = LS.cfg;
+  var PAY = CFG.payments || {};
+  var $ = function (id) { return document.getElementById(id); };
+
+  var METHODS = [];
+  if (PAY.cashOnDelivery) METHODS.push({ id: 'cod', label: 'Cash on Delivery', hint: 'Pay in cash when the order is delivered.', delivery: true });
+  if (PAY.cashOnCollection) METHODS.push({ id: 'collection', label: 'Cash on Collection', hint: 'Collect from Lakshmi Sevai (Bhadugaon, Harda) and pay in cash.', delivery: false });
+  if (PAY.upi && PAY.upi.enabled) METHODS.push({ id: 'upi', label: 'UPI (manual payment arrangement)', hint: 'You pay by UPI yourself after the order is confirmed. Not processed by this website.', delivery: true });
+
+  var STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh',
+    'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand',
+    'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha',
+    'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
+
+  var data, details, form;
+
+  function method() {
+    var c = form.querySelector('input[name=payment]:checked');
+    return METHODS.filter(function (m) { return c && m.id === c.value; })[0] || METHODS[0];
+  }
+  function newOrderId() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return 'LS-' + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  }
+
+  function drawSummary() {
+    var m = method();
+    var t = LS.totals(details.subtotal, m && !m.delivery && m.id === 'collection' ? 'collection' : 'delivery');
+    var rows = details.lines.filter(function (l) { return !l.blocked; }).map(function (l) {
+      return '<div class="sum-row"><span>' + LS.esc(l.p.name + ' ' + l.v.size) + ' \u00D7 ' + l.qty + '</span><span>' + LS.money(l.total) + '</span></div>';
+    }).join('');
+    $('order-summary').innerHTML = '<h2 style="font-size:1.4rem">Order summary</h2>' + rows +
+      '<div class="sum-row" style="border-top:1px solid var(--line);margin-top:6px"><span>Subtotal</span><strong>' + LS.money(t.subtotal) + '</strong></div>' +
+      '<div class="sum-row"><span>Shipping</span><strong>' + LS.esc(t.shipping.label) + '</strong></div>' +
+      '<div class="sum-row total"><span>Final total</span><span>' + LS.esc(LS.totalLabel(t)) + '</span></div>' +
+      (t.shipping.amount === null ? '<p class="muted" style="font-size:.85rem">Shipping charges will be confirmed by Lakshmi Sevai for your location.</p>' : '') +
+      '<p><a href="cart.html">\u2190 Edit cart</a></p>';
+    return t;
+  }
+
+  function drawPayInfo() {
+    var m = method(), box = $('pay-info'), u = PAY.upi || {};
+    var html = '';
+    if (m.id === 'upi') {
+      if (u.upiId) {
+        html = '<div class="upi-box"><strong>Pay by UPI after your order is confirmed</strong><br>UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' +
+          (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') +
+          (u.qrImage ? '<br><img src="' + LS.esc(u.qrImage) + '" alt="UPI QR code for ' + LS.esc(u.payeeName || 'Lakshmi Sevai') + '" width="200" height="200">' : '') +
+          '<br><small>This website does not process or verify payments. Lakshmi Sevai confirms receipt manually. Never share your UPI PIN, OTP or banking passwords.</small></div>' +
+          '<label for="upiRef" style="margin-top:10px">UPI transaction reference (optional, if you have already paid)</label><input id="upiRef" name="upiRef" maxlength="40" autocomplete="off">';
+      } else {
+        html = '<div class="upi-box">UPI payment details will be shared by Lakshmi Sevai after your order is received. This website does not process or verify payments. Never share your UPI PIN, OTP or banking passwords with anyone.</div>';
+      }
+    } else if (m.id === 'collection') {
+      html = '<div class="upi-box">You will collect the order from Lakshmi Sevai, ' + LS.esc(CFG.addressLine || '') + '. Collection time is arranged with the business.</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  function toggleAddressRequired() {
+    var needs = method().delivery;
+    ['address', 'city', 'state', 'pin'].forEach(function (id) {
+      var el = $(id); el.required = needs;
+      var star = form.querySelector('[data-req="' + id + '"]'); if (star) star.hidden = !needs;
+    });
+  }
+
+  function setErr(id, msg) {
+    var el = $(id), er = $('err-' + id);
+    if (!el) return;
+    el.classList.toggle('invalid', !!msg);
+    if (er) er.textContent = msg || '';
+  }
+
+  function validate() {
+    var m = method(), ok = true, first = null;
+    function chk(id, bad, msg) { var v = bad; setErr(id, v ? msg : ''); if (v && !first) first = $(id); if (v) ok = false; }
+    var name = $('name').value.trim();
+    var mob = $('mobile').value.replace(/[\s-]/g, '').replace(/^(\+91|91|0)(?=\d{10}$)/, '');
+    chk('name', name.length < 2, 'Please enter your name.');
+    chk('mobile', !/^[6-9]\d{9}$/.test(mob), 'Enter a valid 10-digit Indian mobile number.');
+    if (m.delivery) {
+      chk('address', $('address').value.trim().length < 10, 'Please enter your complete delivery address.');
+      chk('city', $('city').value.trim().length < 2, 'Please enter your city.');
+      chk('state', !$('state').value, 'Please select your state.');
+      chk('pin', !/^[1-9]\d{5}$/.test($('pin').value.trim()), 'Enter a valid 6-digit PIN code.');
+    } else {
+      ['address', 'city', 'state', 'pin'].forEach(function (id) { setErr(id, ''); });
+    }
+    if (first) first.focus();
+    return ok ? mob : null;
+  }
+
+  function buildOrder(mob, t) {
+    var m = method();
+    return {
+      orderId: newOrderId(),
+      createdAt: new Date().toISOString(),
+      site: location.origin + location.pathname.replace(/checkout\.html$/, ''),
+      customer: {
+        name: $('name').value.trim(), mobile: mob, address: m.delivery ? $('address').value.trim() : '',
+        city: $('city').value.trim(), state: $('state').value, pin: $('pin').value.trim()
+      },
+      items: details.lines.filter(function (l) { return !l.blocked; }).map(function (l) {
+        return { sku: l.sku, name: l.p.name, size: l.v.size, quantity: l.qty, unitPrice: l.unit, lineTotal: l.total };
+      }),
+      subtotal: t.subtotal, shipping: t.shipping.amount, shippingNote: t.shipping.label, total: t.total,
+      totalNote: t.shipping.amount === null ? 'Shipping to be confirmed' : '',
+      paymentMethod: m.label, upiReference: ($('upiRef') && $('upiRef').value.trim()) || '',
+      instructions: $('notes').value.trim(), currency: 'INR'
+    };
+  }
+
+  function waTextFor(order, t) {
+    var c = order.customer;
+    return LS.orderText(details, t, { name: c.name, mobile: c.mobile, address: c.address, city: c.city, state: c.state, pin: c.pin, notes: order.instructions }, order.paymentMethod, order.orderId);
+  }
+
+  function showResult(kind, order, t, errMsg) {
+    var pills = {
+      received: '<span class="status-pill ok">Order request received</span>',
+      local: '<span class="status-pill pending">Not submitted yet</span>',
+      failed: '<span class="status-pill err">Submission failed</span>'
+    };
+    var msg = {
+      received: '<p>Your order request has been recorded. <strong>It is not final until Lakshmi Sevai confirms availability, shipping and payment with you.</strong> Keep your order reference for any follow-up.</p>',
+      local: '<div class="notice warn"><strong>This order has not been sent to the business.</strong>Online order submission is not set up on this website yet. Please send the order on WhatsApp below. A WhatsApp message is an order request, not a confirmed order.</div>',
+      failed: '<div class="notice err"><strong>We could not submit your order online.</strong>' + LS.esc(errMsg || 'Please try again, or send the order on WhatsApp.') + ' Your cart has been kept.</div>'
+    };
+    var c = order.customer;
+    var items = order.items.map(function (i) { return '<tr><td>' + LS.esc(i.name + ' ' + i.size) + '</td><td>' + i.quantity + '</td><td>' + LS.money(i.lineTotal) + '</td></tr>'; }).join('');
+    var addr = [c.address, c.city, c.state, c.pin].filter(Boolean).join(', ') || 'Collection from Lakshmi Sevai';
+    $('checkout-main').hidden = true;
+    var box = $('confirmation');
+    box.hidden = false;
+    box.innerHTML = '<div class="card card-pad" style="max-width:760px;margin:24px auto 48px"><h2>' + (kind === 'received' ? 'Thank you, ' + LS.esc(c.name) : 'Order summary') + '</h2>' +
+      '<p>' + pills[kind] + ' &nbsp; Order ref: <span class="copy-id">' + LS.esc(order.orderId) + '</span></p>' + msg[kind] +
+      '<div class="table-wrap"><table class="price-table"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' + items + '</tbody></table></div>' +
+      '<div class="sum-row"><span>Subtotal</span><strong>' + LS.money(order.subtotal) + '</strong></div>' +
+      '<div class="sum-row"><span>Shipping</span><strong>' + LS.esc(order.shippingNote) + '</strong></div>' +
+      '<div class="sum-row total"><span>Final total</span><span>' + LS.esc(LS.totalLabel(t)) + '</span></div>' +
+      '<p><strong>Payment method:</strong> ' + LS.esc(order.paymentMethod) + '<br><strong>Delivery address:</strong> ' + LS.esc(addr) + '<br><strong>Mobile:</strong> ' + LS.esc(c.mobile) +
+      (order.instructions ? '<br><strong>Instructions:</strong> ' + LS.esc(order.instructions) : '') + '</p>' +
+      '<div class="btn-row"><a class="btn wa" target="_blank" rel="noopener" href="' + LS.waLink(waTextFor(order, t)) + '">' + LS.waIcon + (kind === 'received' ? 'Also send details on WhatsApp' : 'Send order on WhatsApp') + '</a>' +
+      (kind === 'failed' ? '<button class="btn" type="button" id="retry">Try again</button>' : '<a class="btn outline" href="products.html">Continue Shopping</a>') +
+      '<button class="btn outline" type="button" onclick="window.print()">Print summary</button></div></div>';
+    window.scrollTo(0, 0);
+    var r = $('retry');
+    if (r) r.addEventListener('click', function () { box.hidden = true; $('checkout-main').hidden = false; });
+  }
+
+  function submitOrder(order, t) {
+    var url = CFG.orderEndpoint;
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, 20000);
+    return fetch(url, { method: 'POST', body: JSON.stringify(order), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('Server replied ' + r.status); return r.json(); })
+      .then(function (j) { if (!j || j.ok !== true) throw new Error((j && j.error) || 'The order service did not confirm receipt.'); return j; })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+
+  function onSubmit(e) {
+    e.preventDefault();
+    if ($('website').value) return; // honeypot
+    var mob = validate();
+    if (!mob) return;
+    var t = drawSummary();
+    var order = buildOrder(mob, t);
+    var btn = $('place-order');
+    if (!CFG.orderEndpoint) { showResult('local', order, t); return; }
+    btn.disabled = true; btn.textContent = 'Submitting\u2026';
+    submitOrder(order, t).then(function (j) {
+      if (j.orderId) order.orderId = String(j.orderId);
+      try { localStorage.setItem('ls_last_order', JSON.stringify(order)); } catch (x) {}
+      LS.cart.clear();
+      showResult('received', order, t);
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'Place order request';
+      showResult('failed', order, t, err && err.name === 'AbortError' ? 'The request timed out.' : (err && err.message));
+    });
+  }
+
+  function init() {
+    form = $('checkout-form');
+    if (!form) return;
+    LS.loadProducts().then(function (d) {
+      data = d; details = LS.cartDetails(d);
+      if (!details.lines.some(function (l) { return !l.blocked; })) {
+        $('checkout-main').hidden = true; $('checkout-empty').hidden = false; return;
+      }
+      $('state').innerHTML = '<option value="">Select state</option>' + STATES.map(function (s) {
+        return '<option' + (s === 'Madhya Pradesh' ? ' selected' : '') + '>' + s + '</option>';
+      }).join('');
+      if (!METHODS.length) { $('pay-options').innerHTML = '<div class="notice warn">No payment method is enabled. Please order on WhatsApp.</div>'; $('place-order').disabled = true; }
+      $('pay-options').innerHTML = METHODS.map(function (m, i) {
+        return '<label class="radio-opt"><input type="radio" name="payment" value="' + m.id + '"' + (i === 0 ? ' checked' : '') + '><span>' + m.label + '<small>' + m.hint + '</small></span></label>';
+      }).join('');
+      if (details.issues.length) $('checkout-issues').innerHTML = '<div class="notice warn"><strong>Please note</strong>' + details.issues.map(LS.esc).join('<br>') + '</div>';
+      form.addEventListener('change', function (e) {
+        if (e.target.name === 'payment') { drawPayInfo(); toggleAddressRequired(); drawSummary(); }
+      });
+      form.addEventListener('submit', onSubmit);
+      form.querySelectorAll('input,select,textarea').forEach(function (el) { el.addEventListener('input', function () { setErr(el.id, ''); }); });
+      drawPayInfo(); toggleAddressRequired(); drawSummary();
+      $('checkout-main').hidden = false;
+    }).catch(function () { LS.showLoadError($('checkout-issues')); });
+  }
+  LS.onReady(init);
+})();

@@ -1,0 +1,91 @@
+{
+  "_help": [
+    "EDIT THIS FILE to manage your catalogue. After changing it, run: python3 tools/build.py",
+    "price: number in INR (example 120 or 120.50). Leave null until you decide your real price - the site will show 'Price on request' and disable Add to Cart for that size.",
+    "availability: in_stock | out_of_stock | preorder",
+    "gtin / mpn: add only if you genuinely have a barcode (GTIN/EAN) or manufacturer part number for that size. Leave out otherwise.",
+    "imageIsPlaceholder: set to false once you have replaced the image file with your own real product photo.",
+    "Ingredients below are inferred from the product names. Check them against your real recipe and printed label before going live.",
+    "bestseller: true shows the product in the 'Bestselling Products' section. Set it only for products that really are your best sellers."
+  ],
+  "brand": "Lakshmi Sevai",
+  "currency": "INR",
+  "products": [
+    {
+      "id": "maida-sewai",
+      "name": "Maida Sewai",
+      "hindiName": "मैदा सेवई",
+      "category": "Maida Sewai",
+      "bestseller": true,
+      "image": "assets/products/maida-sewai.jpg",
+      "imageIsPlaceholder": true,
+      "imageAlt": "Maida Sewai vermicelli by Lakshmi Sevai",
+      "shortDescription": "Vermicelli made from maida (refined wheat flour).",
+      "description": "Maida Sewai from Lakshmi Sevai is vermicelli made from maida (refined wheat flour). It is used in sweet dishes such as kheer and in savoury preparations such as upma and pulao.",
+      "ingredients": "Refined wheat flour (maida).",
+      "packaging": "Packed by Lakshmi Sevai in retail packs.",
+      "variants": [
+        { "sku": "LS-MS-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
+        { "sku": "LS-MS-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
+        { "sku": "LS-MS-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+      ]
+    },
+    {
+      "id": "rawa-sewai",
+      "name": "Rawa Sewai",
+      "hindiName": "रवा सेवई",
+      "category": "Rawa Sewai",
+      "bestseller": true,
+      "image": "assets/products/rawa-sewai.jpg",
+      "imageIsPlaceholder": true,
+      "imageAlt": "Rawa Sewai vermicelli by Lakshmi Sevai",
+      "shortDescription": "Vermicelli made from rawa (semolina).",
+      "description": "Rawa Sewai from Lakshmi Sevai is vermicelli made from rawa (semolina). It can be used for kheer, upma, pulao and other everyday vermicelli dishes.",
+      "ingredients": "Semolina (rawa / sooji).",
+      "packaging": "Packed by Lakshmi Sevai in retail packs.",
+      "variants": [
+        { "sku": "LS-RS-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
+        { "sku": "LS-RS-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
+        { "sku": "LS-RS-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+      ]
+    },
+    {
+      "id": "aata-maida-sevai",
+      "name": "Aata Maida Sevai",
+      "hindiName": "आटा मैदा सेवई",
+      "category": "Aata Maida Sevai",
+      "bestseller": false,
+      "image": "assets/products/aata-maida-sevai.jpg",
+      "imageIsPlaceholder": true,
+      "imageAlt": "Aata Maida Sevai vermicelli by Lakshmi Sevai",
+      "shortDescription": "Vermicelli made from aata (whole wheat flour) and maida.",
+      "description": "Aata Maida Sevai from Lakshmi Sevai is vermicelli made from a blend of aata (whole wheat flour) and maida (refined wheat flour). It suits sweet and savoury vermicelli dishes.",
+      "ingredients": "Whole wheat flour (aata), refined wheat flour (maida).",
+      "packaging": "Packed by Lakshmi Sevai in retail packs.",
+      "variants": [
+        { "sku": "LS-AM-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
+        { "sku": "LS-AM-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
+        { "sku": "LS-AM-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+      ]
+    },
+    {
+      "id": "rawa-aata-sewai",
+      "name": "Rawa Aata Sewai",
+      "hindiName": "रवा आटा सेवई",
+      "category": "Rawa Aata Sewai",
+      "bestseller": false,
+      "image": "assets/products/rawa-aata-sewai.jpg",
+      "imageIsPlaceholder": true,
+      "imageAlt": "Rawa Aata Sewai vermicelli by Lakshmi Sevai",
+      "shortDescription": "Vermicelli made from rawa (semolina) and aata (whole wheat flour).",
+      "description": "Rawa Aata Sewai from Lakshmi Sevai is vermicelli made from a blend of rawa (semolina) and aata (whole wheat flour). It can be used in sweet and savoury vermicelli dishes.",
+      "ingredients": "Semolina (rawa / sooji), whole wheat flour (aata).",
+      "packaging": "Packed by Lakshmi Sevai in retail packs.",
+      "variants": [
+        { "sku": "LS-RA-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
+        { "sku": "LS-RA-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
+        { "sku": "LS-RA-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+      ]
+    }
+  ]
+}

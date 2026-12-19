@@ -1,0 +1,4 @@
+{
+  "_help": "Add only real, genuine customer reviews. Format: { \"name\": \"Customer name\", \"rating\": 5, \"text\": \"Their words\", \"date\": \"2026-01-15\" }. Leave the list empty until you have permission to publish real reviews.",
+  "reviews": []
+}

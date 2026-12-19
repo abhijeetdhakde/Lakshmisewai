@@ -245,3 +245,42 @@ legend{font-weight:700;padding:0 6px}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.site-header,.wa-float,.site-footer,.btn-row{display:none!important}}
+
+/* ---------- Invoice ---------- */
+.invoice-wrap{max-width:860px;margin:0 auto 56px}
+.invoice-sheet{background:#fff;border:1px solid #3a2a26;color:#222;font-size:.9rem;line-height:1.45}
+.invoice-sheet table{border-collapse:collapse;width:100%}
+.invoice-sheet .r{text-align:right}.invoice-sheet .c{text-align:center}
+.inv-top{display:grid;gap:12px;grid-template-columns:1fr;padding:14px 16px;border-bottom:1px solid #3a2a26}
+@media(min-width:640px){.inv-top{grid-template-columns:1.3fr 1fr;align-items:center}}
+.inv-name{font-size:1.15rem;font-family:var(--serif)}
+.inv-title{text-align:right}
+.inv-word{font-family:var(--font);font-size:2.2rem;letter-spacing:.04em;color:var(--primary-dark);font-weight:500;line-height:1.1}
+.inv-status{font-size:.78rem;color:#666;margin-top:4px}
+.inv-meta{padding:10px 16px;border-bottom:1px solid #3a2a26}
+.inv-meta td{padding:2px 0;font-size:.82rem}
+.inv-meta td:first-child{width:110px;color:#555}
+.inv-addr{display:grid;grid-template-columns:1fr;border-bottom:1px solid #3a2a26}
+@media(min-width:640px){.inv-addr{grid-template-columns:1fr 1fr}.inv-addr>div+div{border-left:1px solid #3a2a26}}
+.inv-addr>div{padding:8px 16px 12px}
+.inv-lbl{font-size:.75rem;font-weight:700;background:#f1ece6;margin:-8px -16px 8px;padding:4px 16px;border-bottom:1px solid #3a2a26;border-top:1px solid #3a2a26}
+.inv-addr>div:first-child .inv-lbl{border-top:0}
+.inv-items th{background:#B45F06;color:#fff;font-size:.8rem;padding:7px 10px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.inv-items th.r{text-align:right}.inv-items th.c{text-align:center}
+.inv-items td{padding:9px 10px;border-bottom:1px solid #3a2a26;vertical-align:top}
+.inv-sub{font-size:.78rem;color:#666;font-weight:400}
+.inv-bottom{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:640px){.inv-bottom{grid-template-columns:1.2fr 1fr}}
+.inv-thanks{padding:14px 16px;font-size:.85rem}
+.inv-thanks p{margin:0 0 .8em}
+.inv-totals{padding:0}
+.inv-totals td{padding:6px 14px;font-size:.85rem}
+.inv-totals tr.inv-grand td{background:#FDEBD0;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{
+  body.print-invoice{background:#fff}
+  body.print-invoice .site-header,body.print-invoice .site-footer,body.print-invoice .wa-float,body.print-invoice .page-head,
+  body.print-invoice .toast,body.print-invoice .no-print,body.print-invoice .skip,body.print-invoice .crumbs{display:none!important}
+  body.print-invoice .container{max-width:none;padding:0}
+  body.print-invoice .invoice-wrap{margin:0;max-width:none}
+  body.print-invoice .invoice-sheet{font-size:11pt}
+}

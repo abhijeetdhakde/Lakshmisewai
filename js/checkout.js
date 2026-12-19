@@ -46,11 +46,11 @@
     var html = '';
     if (m.id === 'upi') {
       if (u.upiId) {
-        html = '<div class="upi-box"><strong>Pay by UPI after your order is confirmed</strong><br>UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' +
-          (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') +
-          (u.qrImage ? '<br><img src="' + LS.esc(u.qrImage) + '" alt="UPI QR code for ' + LS.esc(u.payeeName || 'Lakshmi Sevai') + '" width="200" height="200">' : '') +
-          '<br><small>This website does not process or verify payments. Lakshmi Sevai confirms receipt manually. Never share your UPI PIN, OTP or banking passwords.</small></div>' +
-          '<label for="upiRef" style="margin-top:10px">UPI transaction reference (optional, if you have already paid)</label><input id="upiRef" name="upiRef" maxlength="40" autocomplete="off">';
+        // The UPI ID / static QR are not shown here. After the order request is
+        // placed, the customer gets a payment button and a QR with the exact amount.
+        // (Set "showUpiId": true in config.js payments.upi to also show the ID.)
+        html = '<div class="upi-box"><strong>Pay by UPI</strong><br>After you place the order request, a payment button and a QR code with the exact amount will appear on the next screen.' +
+          '<br><small>This website does not process or verify payments. Lakshmi Sevai confirms receipt manually. Never share your UPI PIN, OTP or banking passwords.</small></div>';
       } else {
         html = '<div class="upi-box">UPI payment details will be shared by Lakshmi Sevai after your order is received. This website does not process or verify payments. Never share your UPI PIN, OTP or banking passwords with anyone.</div>';
       }
@@ -154,7 +154,7 @@
           '<p class="muted" style="font-size:.88rem;margin:0 0 8px">On a phone, the button opens your UPI app (GPay, PhonePe, Paytm, BHIM etc.) with the amount and order reference filled in. On a computer, scan the QR code below with your phone.</p>' +
           '<div id="upi-qr" style="width:200px;max-width:100%;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)"></div>'
         : '') +
-      '<p style="margin:10px 0 0">UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' + (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') + '</p>' +
+      (u.showUpiId === true ? '<p style="margin:10px 0 0">UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' + (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') + '</p>' : '') +
       '<p style="margin:10px 0 8px"><span class="status-pill pending">Payment pending</span></p>' +
       '<p class="muted" style="font-size:.88rem;margin:0 0 8px">This website cannot see or verify your payment. After paying, send the transaction ID or screenshot on WhatsApp. Lakshmi Sevai marks the order as paid only after checking its own account. Never share your UPI PIN or OTP with anyone.</p>' +
       '<a class="btn wa outline" target="_blank" rel="noopener" href="' + payWa + '">' + LS.waIcon + 'I have paid - tell Lakshmi Sevai</a></div>';

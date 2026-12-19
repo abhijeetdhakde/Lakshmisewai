@@ -56,7 +56,7 @@ window.LS_CONFIG = {
   // Order submission endpoint (see README, "Order endpoint").
   // Example: a Google Apps Script web app URL. Leave blank to disable
   // online submission (checkout then offers only the WhatsApp handoff).
-  "orderEndpoint": "https://script.google.com/macros/s/AKfycbwV2F0K-XXajL83tJ5-tyi2JxNWSlBkQvEK5ULjH44Aw4G8iT-tE-tTiB4lZLXMEGE-Zw/exec",
+  "orderEndpoint": "https://script.google.com/macros/s/AKfycbwzvlJzOok_-kffpaPZPbNJaQFNQ1vBWs9hVqlDESI8DfnKsWk8zwX1VaQGNtbanhSN/exec",
 
   // Google Analytics 4 measurement ID such as G-XXXXXXXXXX. Blank = off.
   "analyticsId": "G-BR0VS1MQJR",

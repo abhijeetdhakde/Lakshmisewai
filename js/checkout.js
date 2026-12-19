@@ -165,10 +165,10 @@
         : '<p style="margin:4px 0">The total includes shipping that Lakshmi Sevai will confirm. <strong>Please wait for the final amount before paying.</strong></p>') +
       (amountKnown
         ? (IS_MOBILE
-            ? '<p style="margin:8px 0 6px"><strong>Choose your UPI app</strong></p><div class="btn-row" style="margin:0 0 8px">' +
+            ? '<p style="margin:8px 0 6px"><strong>Choose your UPI app</strong></p><div class="upi-grid">' +
               UPI_APPS.map(function (a) {
                 return '<a class="upi-app' + (a.logo ? '' : ' other') + '" href="' + LS.esc(upiUrl(order, t, a.prefix)) + '" aria-label="Pay with ' + LS.esc(a.name) + '">' +
-                  (a.logo ? '<img src="' + LS.base + a.logo + '" alt="' + LS.esc(a.name) + '" height="30">' : LS.esc(a.name)) + '</a>';
+                  (a.logo ? '<img src="' + LS.base + a.logo + '" alt="' + LS.esc(a.name) + '" width="140" height="36">' : '<span class="upi-other"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v12h10V5H7zm5 14.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>Other UPI app</span>') + '</a>';
               }).join('') + '</div>' +
               '<p class="muted" style="font-size:.88rem;margin:0 0 8px">The button opens that app with the amount and order reference filled in. If your app does not open, or the app declines the payment, scan the QR code below from another phone or contact us on WhatsApp.</p>'
             : '<p class="muted" style="font-size:.88rem;margin:8px 0">Scan the QR code below with GPay, PhonePe, Paytm or any UPI app on your phone. The amount and order reference are filled in.</p>') +

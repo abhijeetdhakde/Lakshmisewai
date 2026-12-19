@@ -49,7 +49,8 @@ window.LS_CONFIG = {
       "upiId": "8815917136@ybl",
       "payeeName": "Lakshmi Sevai",
       // Optional path to your UPI QR image, e.g. assets/upi-qr.png
-      "qrImage": ""
+     "qrImage": "",
+"showUpiId": true
     }
   },
 

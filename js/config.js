@@ -11,18 +11,18 @@ window.LS_CONFIG = {
   // Final public address of the website, with no trailing slash.
   // GitHub Pages example: https://YOUR-USERNAME.github.io/lakshmi-sevai
   // Custom domain example: https://www.yourdomain.in
-  "siteUrl": "https://YOUR-USERNAME.github.io/lakshmi-sevai",
+  "siteUrl": "https://abhijeetdhakde.github.io/Lakshmisewai/",
 
   // WhatsApp number in international format, digits only.
   "whatsappNumber": "918815917136",
   "phoneDisplay": "+91 88159 17136",
 
   // Unknown details are left blank on purpose. Fill in only what is true.
-  "email": "",
+  "email": "abhijeetdkde@gmail.com",
   "addressLine": "Bhadugaon, Harda, Madhya Pradesh, India",
-  "fullAddress": "",
-  "pinCode": "",
-  "businessHours": "",
+  "fullAddress": "0206 kirar Mohallah Bhadugaon Rahatgaom Harda",
+  "pinCode": "461228",
+  "businessHours": "Monday to Sunday 8 AM - 6 PM",
 
   // Verified registration numbers only. Leave blank if unsure.
   "registrations": {
@@ -46,10 +46,10 @@ window.LS_CONFIG = {
     "upi": {
       "enabled": true,
       // Your real UPI ID, e.g. name@bank. Leave blank until you have it.
-      "upiId": "",
+      "upiId": "8815917136@ybl",
       "payeeName": "Lakshmi Sevai",
       // Optional path to your UPI QR image, e.g. assets/upi-qr.png
-      "qrImage": ""
+      "qrImage": "assets/upiqr.png"
     }
   },
 

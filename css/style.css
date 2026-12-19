@@ -284,3 +284,15 @@ legend{font-weight:700;padding:0 6px}
   body.print-invoice .invoice-wrap{margin:0;max-width:none}
   body.print-invoice .invoice-sheet{font-size:11pt}
 }
+
+/* UPI app buttons */
+.upi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.upi-app{display:flex;align-items:center;justify-content:center;height:64px;padding:6px 10px;background:#fff;border:1px solid #E3D6C6;border-radius:14px;box-shadow:0 1px 3px rgba(62,39,35,.10);text-decoration:none;color:var(--text);transition:transform .12s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+.upi-app:hover{border-color:var(--primary);box-shadow:0 4px 12px rgba(62,39,35,.16);transform:translateY(-1px)}
+.upi-app:active{transform:scale(.98)}
+.upi-app:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.upi-app img{display:block;width:auto;height:36px;max-width:100%;object-fit:contain}
+.upi-app.other{background:var(--primary-dark);border-color:var(--primary-dark);color:#fff}
+.upi-app.other:hover{background:var(--text);border-color:var(--text)}
+.upi-other{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font:600 .88rem var(--font)}
+.upi-other svg{width:18px;height:18px;flex:none}

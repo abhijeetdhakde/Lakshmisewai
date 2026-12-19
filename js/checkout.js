@@ -133,10 +133,10 @@
   var IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   var IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   var UPI_APPS = [
-    { name: 'Google Pay', prefix: IS_IOS ? 'gpay://upi/pay?' : 'tez://upi/pay?' },
-    { name: 'PhonePe', prefix: 'phonepe://pay?' },
-    { name: 'Paytm', prefix: 'paytmmp://pay?' },
-    { name: 'Other UPI app', prefix: 'upi://pay?' }
+    { name: 'Google Pay', logo: 'assets/upi/gpay.png', prefix: IS_IOS ? 'gpay://upi/pay?' : 'tez://upi/pay?' },
+    { name: 'PhonePe', logo: 'assets/upi/phonepe.png', prefix: 'phonepe://pay?' },
+    { name: 'Paytm', logo: 'assets/upi/paytm.png', prefix: 'paytmmp://pay?' },
+    { name: 'Other UPI app', logo: '', prefix: 'upi://pay?' }
   ];
   function upiUrl(order, t, prefix) {
     var u = PAY.upi || {};
@@ -166,7 +166,10 @@
       (amountKnown
         ? (IS_MOBILE
             ? '<p style="margin:8px 0 6px"><strong>Choose your UPI app</strong></p><div class="btn-row" style="margin:0 0 8px">' +
-              UPI_APPS.map(function (a, i) { return '<a class="btn sm' + (i === UPI_APPS.length - 1 ? ' outline' : '') + '" href="' + LS.esc(upiUrl(order, t, a.prefix)) + '">' + LS.esc(a.name) + '</a>'; }).join('') + '</div>' +
+              UPI_APPS.map(function (a) {
+                return '<a class="upi-app' + (a.logo ? '' : ' other') + '" href="' + LS.esc(upiUrl(order, t, a.prefix)) + '" aria-label="Pay with ' + LS.esc(a.name) + '">' +
+                  (a.logo ? '<img src="' + LS.base + a.logo + '" alt="' + LS.esc(a.name) + '" height="30">' : LS.esc(a.name)) + '</a>';
+              }).join('') + '</div>' +
               '<p class="muted" style="font-size:.88rem;margin:0 0 8px">The button opens that app with the amount and order reference filled in. If your app does not open, or the app declines the payment, scan the QR code below from another phone or contact us on WhatsApp.</p>'
             : '<p class="muted" style="font-size:.88rem;margin:8px 0">Scan the QR code below with GPay, PhonePe, Paytm or any UPI app on your phone. The amount and order reference are filled in.</p>') +
           '<div id="upi-qr" style="width:200px;max-width:100%;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)"></div>'

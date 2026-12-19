@@ -25,9 +25,9 @@
       "ingredients": "Refined wheat flour (maida).",
       "packaging": "Packed by Lakshmi Sevai in retail packs.",
       "variants": [
-        { "sku": "LS-MS-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
-        { "sku": "LS-MS-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
-        { "sku": "LS-MS-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+        { "sku": "LS-MS-200", "size": "200 g", "weightGrams": 200, "price": 20, "availability": "in_stock" },
+        { "sku": "LS-MS-500", "size": "500 g", "weightGrams": 500, "price": 55, "availability": "in_stock" },
+        { "sku": "LS-MS-1000", "size": "1 kg", "weightGrams": 1000, "price": 80, "availability": "in_stock" }
       ]
     },
     {
@@ -44,9 +44,9 @@
       "ingredients": "Semolina (rawa / sooji).",
       "packaging": "Packed by Lakshmi Sevai in retail packs.",
       "variants": [
-        { "sku": "LS-RS-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
-        { "sku": "LS-RS-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
-        { "sku": "LS-RS-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+        { "sku": "LS-RS-200", "size": "200 g", "weightGrams": 200, "price": 20, "availability": "in_stock" },
+        { "sku": "LS-RS-500", "size": "500 g", "weightGrams": 500, "price": 55, "availability": "in_stock" },
+        { "sku": "LS-RS-1000", "size": "1 kg", "weightGrams": 1000, "price": 80, "availability": "in_stock" }
       ]
     },
     {
@@ -63,9 +63,9 @@
       "ingredients": "Whole wheat flour (aata), refined wheat flour (maida).",
       "packaging": "Packed by Lakshmi Sevai in retail packs.",
       "variants": [
-        { "sku": "LS-AM-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
-        { "sku": "LS-AM-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
-        { "sku": "LS-AM-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+        { "sku": "LS-AM-200", "size": "200 g", "weightGrams": 200, "price": 20, "availability": "in_stock" },
+        { "sku": "LS-AM-500", "size": "500 g", "weightGrams": 500, "price": 55, "availability": "in_stock" },
+        { "sku": "LS-AM-1000", "size": "1 kg", "weightGrams": 1000, "price": 80, "availability": "in_stock" }
       ]
     },
     {
@@ -82,9 +82,9 @@
       "ingredients": "Semolina (rawa / sooji), whole wheat flour (aata).",
       "packaging": "Packed by Lakshmi Sevai in retail packs.",
       "variants": [
-        { "sku": "LS-RA-200", "size": "200 g", "weightGrams": 200, "price": null, "availability": "in_stock" },
-        { "sku": "LS-RA-500", "size": "500 g", "weightGrams": 500, "price": null, "availability": "in_stock" },
-        { "sku": "LS-RA-1000", "size": "1 kg", "weightGrams": 1000, "price": null, "availability": "in_stock" }
+        { "sku": "LS-RA-200", "size": "200 g", "weightGrams": 200, "price": 20, "availability": "in_stock" },
+        { "sku": "LS-RA-500", "size": "500 g", "weightGrams": 500, "price": 55, "availability": "in_stock" },
+        { "sku": "LS-RA-1000", "size": "1 kg", "weightGrams": 1000, "price": 80, "availability": "in_stock" }
       ]
     }
   ]

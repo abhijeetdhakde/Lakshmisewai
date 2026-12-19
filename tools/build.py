@@ -202,7 +202,6 @@ def product_page(p, v):
         <button class="btn outline" data-add-to-cart data-buy-now data-sku="{E(v["sku"])}"{dis}><span data-i18n="btn.buy">Buy Now</span></button>
         <a class="btn wa" target="_blank" rel="noopener" href="{E(wa_link)}">{wa_icon}<span data-i18n="btn.enquire">WhatsApp Enquiry</span></a>
       </div>
-      {"" if priced else '<p data-live="note" class="muted" style="font-size:.9rem">Online ordering for this size is not open yet. Please enquire on WhatsApp for the price.</p>'}
       <table class="spec"><tbody>
         <tr><th>SKU</th><td>{E(v["sku"])}</td></tr>
         <tr><th>Category</th><td>{E(p["category"])}</td></tr>

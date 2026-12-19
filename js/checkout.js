@@ -109,7 +109,7 @@
       }),
       subtotal: t.subtotal, shipping: t.shipping.amount, shippingNote: t.shipping.label, total: t.total,
       totalNote: t.shipping.amount === null ? 'Shipping to be confirmed' : '',
-      paymentMethod: m.label, upiReference: ($('upiRef') && $('upiRef').value.trim()) || '',
+      paymentMethod: m.label, paymentId: m.id, upiReference: ($('upiRef') && $('upiRef').value.trim()) || '',
       instructions: $('notes').value.trim(), currency: 'INR'
     };
   }
@@ -117,6 +117,62 @@
   function waTextFor(order, t) {
     var c = order.customer;
     return LS.orderText(details, t, { name: c.name, mobile: c.mobile, address: c.address, city: c.city, state: c.state, pin: c.pin, notes: order.instructions }, order.paymentMethod, order.orderId);
+  }
+
+  /* ---------- UPI: free deep link + QR (no gateway; payment is confirmed manually) ---------- */
+  function upiConfigured() {
+    var u = PAY.upi || {};
+    return !!(u.enabled && /^[a-zA-Z0-9._-]{2,}@[a-zA-Z0-9]{2,}$/.test(String(u.upiId || '').trim()));
+  }
+  function upiUrl(order, t) {
+    var u = PAY.upi || {};
+    var q = 'pa=' + String(u.upiId).trim() +
+      '&pn=' + encodeURIComponent(u.payeeName || 'Lakshmi Sevai') +
+      (t.shipping.amount !== null ? '&am=' + t.total.toFixed(2) : '') +
+      '&cu=INR&tn=' + encodeURIComponent('Order ' + order.orderId);
+    return 'upi://pay?' + q;
+  }
+  function loadQr(cb) {
+    if (window.qrcode) return cb();
+    var sc = document.createElement('script');
+    sc.src = LS.base + 'js/qrcode.js';
+    sc.onload = cb;
+    sc.onerror = function () { cb(); };
+    document.head.appendChild(sc);
+  }
+  function upiBlock(order, t) {
+    var amountKnown = t.shipping.amount !== null;
+    var u = PAY.upi || {};
+    var payWa = LS.waLink('Hello Lakshmi Sevai, I have paid by UPI for order ' + order.orderId + '.\nAmount: ' + (amountKnown ? LS.money(t.total) : '________') +
+      '\nUPI transaction ID: ________\n(I will send the payment screenshot here.)');
+    return '<div class="notice" id="upi-pay" style="border-color:var(--primary)"><strong>Pay by UPI</strong>' +
+      (amountKnown
+        ? '<p style="margin:4px 0">Amount to pay: <strong>' + LS.money(t.total) + '</strong> &middot; Order ref: <span class="copy-id">' + LS.esc(order.orderId) + '</span></p>'
+        : '<p style="margin:4px 0">The total includes shipping that Lakshmi Sevai will confirm. <strong>Please wait for the final amount before paying.</strong></p>') +
+      (amountKnown
+        ? '<div class="btn-row" style="margin:8px 0"><a class="btn" href="' + LS.esc(upiUrl(order, t)) + '">Pay with a UPI app</a></div>' +
+          '<p class="muted" style="font-size:.88rem;margin:0 0 8px">On a phone, the button opens your UPI app (GPay, PhonePe, Paytm, BHIM etc.) with the amount and order reference filled in. On a computer, scan the QR code below with your phone.</p>' +
+          '<div id="upi-qr" style="width:200px;max-width:100%;background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line)"></div>'
+        : '') +
+      '<p style="margin:10px 0 0">UPI ID: <span class="copy-id">' + LS.esc(u.upiId) + '</span>' + (u.payeeName ? ' (' + LS.esc(u.payeeName) + ')' : '') + '</p>' +
+      '<p style="margin:10px 0 8px"><span class="status-pill pending">Payment pending</span></p>' +
+      '<p class="muted" style="font-size:.88rem;margin:0 0 8px">This website cannot see or verify your payment. After paying, send the transaction ID or screenshot on WhatsApp. Lakshmi Sevai marks the order as paid only after checking its own account. Never share your UPI PIN or OTP with anyone.</p>' +
+      '<a class="btn wa outline" target="_blank" rel="noopener" href="' + payWa + '">' + LS.waIcon + 'I have paid - tell Lakshmi Sevai</a></div>';
+  }
+  function drawQr(order, t) {
+    var box = $('upi-qr');
+    if (!box || t.shipping.amount === null) return;
+    loadQr(function () {
+      if (!window.qrcode) { box.parentNode.removeChild(box); return; }
+      try {
+        var qr = window.qrcode(0, 'M');
+        qr.addData(upiUrl(order, t));
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+        var svg = box.querySelector('svg');
+        if (svg) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'UPI QR code to pay ' + LS.money(t.total)); svg.style.width = '100%'; svg.style.height = 'auto'; }
+      } catch (e) { box.parentNode.removeChild(box); }
+    });
   }
 
   function showResult(kind, order, t, errMsg) {
@@ -144,10 +200,12 @@
       '<div class="sum-row total"><span>Final total</span><span>' + LS.esc(LS.totalLabel(t)) + '</span></div>' +
       '<p><strong>Payment method:</strong> ' + LS.esc(order.paymentMethod) + '<br><strong>Delivery address:</strong> ' + LS.esc(addr) + '<br><strong>Mobile:</strong> ' + LS.esc(c.mobile) +
       (order.instructions ? '<br><strong>Instructions:</strong> ' + LS.esc(order.instructions) : '') + '</p>' +
+      (order.paymentId === 'upi' && kind !== 'failed' && upiConfigured() ? upiBlock(order, t) : '') +
       '<div class="btn-row"><a class="btn wa" target="_blank" rel="noopener" href="' + LS.waLink(waTextFor(order, t)) + '">' + LS.waIcon + (kind === 'received' ? 'Also send details on WhatsApp' : 'Send order on WhatsApp') + '</a>' +
       (kind === 'failed' ? '<button class="btn" type="button" id="retry">Try again</button>' : '<a class="btn outline" href="products.html">Continue Shopping</a>') +
       '<button class="btn outline" type="button" onclick="window.print()">Print summary</button></div></div>';
     window.scrollTo(0, 0);
+    if (order.paymentId === 'upi' && kind !== 'failed' && upiConfigured()) drawQr(order, t);
     var r = $('retry');
     if (r) r.addEventListener('click', function () { box.hidden = true; $('checkout-main').hidden = false; });
   }

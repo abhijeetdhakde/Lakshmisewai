@@ -190,8 +190,8 @@ def product_page(p, v):
       <span class="tag">{E(p["category"])}</span>
       <h1>{E(name)}</h1>
       {f'<p lang="hi" class="muted">{E(p["hindiName"])}</p>' if p.get("hindiName") else ""}
-      <p>{price_html}</p>
-      <p><span class="avail {"in" if v.get("availability")=="in_stock" else ("out" if v.get("availability")=="out_of_stock" else "pre")}">{avail}</span></p>
+      <p data-live="price">{price_html}</p>
+      <p data-live="avail"><span class="avail {"in" if v.get("availability")=="in_stock" else ("out" if v.get("availability")=="out_of_stock" else "pre")}">{avail}</span></p>
       <ul class="sizes" aria-label="Pack size">{sizes}</ul>
       <p></p>
       <p>{E(p["description"])}</p>
@@ -202,7 +202,7 @@ def product_page(p, v):
         <button class="btn outline" data-add-to-cart data-buy-now data-sku="{E(v["sku"])}"{dis}><span data-i18n="btn.buy">Buy Now</span></button>
         <a class="btn wa" target="_blank" rel="noopener" href="{E(wa_link)}">{wa_icon}<span data-i18n="btn.enquire">WhatsApp Enquiry</span></a>
       </div>
-      {"" if priced else '<p class="muted" style="font-size:.9rem">Online ordering for this size is not open yet. Please enquire on WhatsApp for the price.</p>'}
+      {"" if priced else '<p data-live="note" class="muted" style="font-size:.9rem">Online ordering for this size is not open yet. Please enquire on WhatsApp for the price.</p>'}
       <table class="spec"><tbody>
         <tr><th>SKU</th><td>{E(v["sku"])}</td></tr>
         <tr><th>Category</th><td>{E(p["category"])}</td></tr>
@@ -210,7 +210,7 @@ def product_page(p, v):
         <tr><th>Ingredients</th><td>{E(p["ingredients"])}</td></tr>
         <tr><th>Packaging</th><td>{E(p["packaging"])} Net weight {E(v["size"])}.</td></tr>
         <tr><th>Brand</th><td>{E(BRAND)}</td></tr>
-        <tr><th>Availability</th><td>{avail}</td></tr>
+        <tr><th>Availability</th><td data-live="avail-text">{avail}</td></tr>
         <tr><th>Sold by</th><td>{E(BRAND)}, Bhadugaon, Harda, Madhya Pradesh, India</td></tr>
       </tbody></table>
       <p class="muted" style="font-size:.9rem">See <a href="../shipping-policy.html">Shipping &amp; Delivery</a> and <a href="../return-policy.html">Returns &amp; Refunds</a>. Payment options (shown at checkout): Cash on Delivery where offered, Cash on Collection, and manual UPI.</p>

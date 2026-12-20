@@ -171,7 +171,7 @@ def product_page(p, v):
              f'<script type="application/ld+json">{json.dumps(crumbs, ensure_ascii=False)}</script>')
 
     sizes = "".join(
-        f'<li><a class="size-chip" href="{p["id"]}-{size_slug(x["size"])}.html"' + (' aria-current="true"' if x is v else "") + f'>{E(x["size"])}</a></li>'
+        f'<li><a class="size-chip" data-sku="{E(x["sku"])}" data-size="{E(x["size"])}" href="{p["id"]}-{size_slug(x["size"])}.html"' + (' aria-current="true"' if x is v else "") + f'>{E(x["size"])}' + (f' <span class="chip-price">&middot; {money(x["price"])}</span>' if isinstance(x.get("price"), (int, float)) else "") + '</a></li>'
         for x in p["variants"])
     price_html = (f'<span class="price">{money(v["price"])}</span>' if priced
                   else '<span class="price none">Price on request</span>')
@@ -202,7 +202,7 @@ def product_page(p, v):
         <button class="btn outline" data-add-to-cart data-buy-now data-sku="{E(v["sku"])}"{dis}><span data-i18n="btn.buy">Buy Now</span></button>
         <a class="btn wa" target="_blank" rel="noopener" href="{E(wa_link)}">{wa_icon}<span data-i18n="btn.enquire">WhatsApp Enquiry</span></a>
       </div>
-      {"" if priced else '<p data-live="note" class="muted" style="font-size:.9rem">Online ordering for this size is not open yet. Please enquire on WhatsApp for the price.</p>'}
+      <p class="muted order-note" style="font-size:.9rem">After placing your order, please send us a message on WhatsApp so we can confirm it.</p>
       <table class="spec"><tbody>
         <tr><th>SKU</th><td>{E(v["sku"])}</td></tr>
         <tr><th>Category</th><td>{E(p["category"])}</td></tr>

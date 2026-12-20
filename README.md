@@ -66,6 +66,37 @@ Behaviour on the site:
 
 Check the sheet regularly and contact customers to confirm. Anyone who knows the endpoint URL can post to it, so expect to ignore the occasional junk row. Any other service that accepts a JSON POST and replies `{"ok": true}` can be used instead.
 
+## Inventory and orders in Google Sheets (one sheet, two tabs)
+
+The same Google Sheet that receives orders can also hold your stock.
+
+| Tab | What it holds |
+|---|---|
+| **Orders** | One row per order request (created automatically). |
+| **Inventory** | One row per size (SKU): Availability and an optional Stock qty. |
+
+**Set up the Inventory tab (once)**
+1. Run `python3 tools/build.py`. It writes `docs/inventory-seed.csv`.
+2. In your Google Sheet: **File → Import → Upload** that CSV → **Insert new sheet(s)**. Rename the new tab to exactly `Inventory`. Keep the header row (SKU, Product, Size, Availability, Stock qty, Last updated).
+3. Open **Extensions → Apps Script**, replace all code with `docs/google-apps-script-order-endpoint.gs` (set `NOTIFY_EMAIL` again if you use it), then **Deploy → Manage deployments → pencil → Version: New version → Deploy**. The `/exec` URL does not change.
+
+**Using it**
+- **Availability** column: `in_stock`, `out_of_stock` or `preorder`.
+- **Stock qty**: type a number to track a size. An order for more than the stock is rejected with a clear message, and each accepted order request deducts its quantity. At 0 the size becomes `out_of_stock` automatically. **Leave it empty to not track** a size.
+- Orders are only requests. If you cancel one, add the quantity back to Stock qty by hand.
+- The website reads the Inventory tab on every visit: out-of-stock sizes cannot be added to the cart, quantities are capped at the stock, and "only N left" shows at 5 or fewer. If the sheet cannot be reached, the site falls back to `data/products.json`.
+
+**Keep Google Merchant Center in step with the sheet.** The feed and the pages' Schema.org data are built from `data/products.json`. After stock changes availability, run:
+
+```
+python3 tools/sync_inventory.py
+```
+
+It copies the availability from your sheet into `products.json` and rebuilds the pages, `feed/` and `sitemap.xml`. Upload the changed files (`data/products.json`, `product/`, `feed/`, `sitemap.xml`). Use `--dry-run` to preview. Prices stay in `products.json` only.
+
+### Merchant Center says "Unverified inventory"
+This is Google's own review of a new merchant's inventory ("Wait for Google to verify your inventory"). It limits visibility in India until Google finishes, and nothing on the website can speed it up. Meanwhile make sure that: the product photos are real (not placeholders), prices and availability on the pages match the feed, shipping and return settings and business details are complete in Merchant Center, and the feed is fetched from your live website address.
+
 ## Deploy on GitHub Pages
 
 1. Create a GitHub account and a **new public repository**, e.g. `lakshmi-sevai`.
@@ -117,7 +148,9 @@ js/           main.js  products.js  cart.js  checkout.js  config.js
 data/         products.json  reviews.json
 assets/       logo.png  icon.png  hero.jpg  products/
 tools/build.py                     site builder (Python, no dependencies)
-docs/google-apps-script-order-endpoint.gs
+docs/google-apps-script-order-endpoint.gs   Apps Script: orders + inventory
+docs/inventory-seed.csv                     (generated) import into the Inventory tab
+tools/sync_inventory.py                     pulls stock from your sheet, rebuilds
 ```
 
 `product.html` is a script-driven fallback (`product.html?id=maida-sewai&size=500g`) that works even before you run the build; the static `product/` pages are the ones for Google.

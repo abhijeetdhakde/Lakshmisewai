@@ -222,7 +222,19 @@
     var el = q('price'); if (el) el.innerHTML = priceHtml(v);
     el = q('avail'); if (el) el.innerHTML = availHtml(v);
     el = q('avail-text'); if (el) el.textContent = (AV[v.availability] || AV.in_stock).label;
-    el = q('note'); if (el && canBuy(v)) el.remove();
+    // show every size's price on its chip, so customers can compare before clicking
+    root.querySelectorAll('.size-chip[data-sku]').forEach(function (chip) {
+      var x = data.bySku[chip.getAttribute('data-sku')];
+      if (!x) return;
+      var label = chip.getAttribute('data-size') || x.size;
+      chip.textContent = label;
+      if (typeof x.price === 'number') {
+        var sp = document.createElement('span');
+        sp.className = 'chip-price';
+        sp.textContent = ' \u00B7 ' + LS.money(x.price);
+        chip.appendChild(sp);
+      }
+    });
     root.querySelectorAll('[data-add-to-cart]').forEach(function (b) {
       if (canBuy(v)) b.removeAttribute('disabled'); else b.setAttribute('disabled', '');
     });

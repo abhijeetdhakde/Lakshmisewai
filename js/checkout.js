@@ -291,7 +291,7 @@
       (order.instructions ? '<br><strong>Instructions:</strong> ' + LS.esc(order.instructions) : '') + '</p>' +
       (order.paymentId === 'upi' && kind !== 'failed' && upiConfigured() ? upiBlock(order, t) : '') +
       '<div class="btn-row"><a class="btn wa" target="_blank" rel="noopener" href="' + LS.waLink(waTextFor(order, t)) + '">' + LS.waIcon + (kind === 'received' ? 'Also send details on WhatsApp' : 'Send order on WhatsApp') + '</a>' +
-      (kind === 'failed' ? '<button class="btn" type="button" id="retry">Try again</button>' : '<a class="btn outline" href="products.html">Continue Shopping</a>') +
+      (kind === 'failed' ? '<button class="btn" type="button" id="retry">Try again</button><a class="btn outline" href="cart.html">Edit cart</a>' : '<a class="btn outline" href="products.html">Continue Shopping</a>') +
       (kind !== 'failed' ? '<button class="btn outline" type="button" id="print-invoice">Download invoice (PDF)</button>' : '') + '</div></div>' +
       (kind !== 'failed' ? '<div class="invoice-wrap"><h2 class="no-print" style="font-size:1.3rem">Your invoice</h2><p class="muted no-print" style="font-size:.9rem">Tap "Download invoice (PDF)" and choose "Save as PDF" in the print window.</p>' + invoiceHtml(order, t, kind) + '</div>' : '');
     window.scrollTo(0, 0);
@@ -336,7 +336,7 @@
   function init() {
     form = $('checkout-form');
     if (!form) return;
-    LS.loadProducts().then(function (d) {
+    LS.loadProducts().then(function (d) { return LS.loadInventory(d); }).then(function (d) {
       data = d; details = LS.cartDetails(d);
       if (!details.lines.some(function (l) { return !l.blocked; })) {
         $('checkout-main').hidden = true; $('checkout-empty').hidden = false; return;

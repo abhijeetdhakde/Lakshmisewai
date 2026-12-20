@@ -45,9 +45,14 @@
         lines.push({ sku: v.sku, v: v, p: p, qty: it.qty, unit: v.price, total: 0, blocked: true });
         return;
       }
-      var total = Math.round(v.price * it.qty * 100) / 100;
+      var qty = Math.min(it.qty, LS.maxQty(v));
+      if (qty < it.qty) {
+        issues.push('Only ' + qty + ' of ' + p.name + ' ' + v.size + ' available. We changed the quantity in your cart.');
+        LS.cart.setQty(v.sku, qty);
+      }
+      var total = Math.round(v.price * qty * 100) / 100;
       subtotal += total;
-      lines.push({ sku: v.sku, v: v, p: p, qty: it.qty, unit: v.price, total: total });
+      lines.push({ sku: v.sku, v: v, p: p, qty: qty, unit: v.price, total: total });
     });
     return { lines: lines, issues: issues, subtotal: Math.round(subtotal * 100) / 100 };
   };
@@ -97,12 +102,19 @@
     var qtyEl = document.getElementById('qty');
     var qty = qtyEl && btn.closest('.pd-info') ? clampQty(qtyEl.value) : 1;
     var buyNow = btn.hasAttribute('data-buy-now');
-    LS.loadProducts().then(function (data) {
+    LS.loadProducts().then(function (d) { return LS.loadInventory(d); }).then(function (data) {
       var v = data.bySku[sku];
       if (!v || !LS.canBuy(v)) { LS.toast('This item cannot be ordered online right now. Please enquire on WhatsApp.'); return; }
+      var inCart = LS.cart.items().filter(function (i) { return i.sku === sku; })[0];
+      var have = inCart ? inCart.qty : 0, max = LS.maxQty(v), note = '';
+      if (have + qty > max) {
+        qty = max - have;
+        note = ' Only ' + max + ' available, so we added ' + qty + '.';
+        if (qty <= 0) { LS.toast('Only ' + max + ' available' + (have ? ' (you already have ' + have + ' in your cart)' : '') + '.' + ' <a href="' + LS.base + 'cart.html">View cart</a>'); return; }
+      }
       LS.cart.add(sku, qty);
       if (buyNow) location.href = LS.base + 'checkout.html';
-      else LS.toast(LS.esc(v.product.name + ' ' + v.size) + ' added to cart. <a href="' + LS.base + 'cart.html">View cart</a>');
+      else LS.toast(LS.esc(v.product.name + ' ' + v.size) + ' added to cart.' + note + ' <a href="' + LS.base + 'cart.html">View cart</a>', note ? 6000 : 3500);
     }).catch(function () { LS.toast('Could not load products. Please try again.'); });
   });
 
@@ -161,17 +173,22 @@
       var sku = b.closest('.cart-line').getAttribute('data-sku'), act = b.getAttribute('data-act');
       var cur = LS.cart.items().filter(function (i) { return i.sku === sku; })[0];
       if (act === 'remove') LS.cart.remove(sku);
-      else if (act === 'inc') LS.cart.setQty(sku, (cur ? cur.qty : 1) + 1);
+      else if (act === 'inc') {
+        var mx = LS.maxQty(data.bySku[sku]);
+        if (cur && cur.qty >= mx) LS.toast('Only ' + mx + ' available.');
+        else LS.cart.setQty(sku, (cur ? cur.qty : 1) + 1);
+      }
       else if (act === 'dec') { if (cur && cur.qty <= 1) LS.cart.remove(sku); else LS.cart.setQty(sku, (cur ? cur.qty : 2) - 1); }
       else return;
       renderCart(data);
     });
     root.addEventListener('change', function (e) {
       var i = e.target.closest('[data-act=set]'); if (!i) return;
-      LS.cart.setQty(i.closest('.cart-line').getAttribute('data-sku'), i.value);
+      var skuC = i.closest('.cart-line').getAttribute('data-sku');
+      LS.cart.setQty(skuC, Math.min(Number(i.value) || 1, Math.max(1, LS.maxQty(data.bySku[skuC]))));
       renderCart(data);
     });
-    LS.loadProducts().then(function (d) { data = d; renderCart(d); }).catch(function () { LS.showLoadError(root); });
+    LS.loadProducts().then(function (d) { return LS.loadInventory(d); }).then(function (d) { data = d; renderCart(d); }).catch(function () { LS.showLoadError(root); });
   }
 
   LS.onReady(initCartPage);

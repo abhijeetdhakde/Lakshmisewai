@@ -27,6 +27,35 @@
     });
     return cache;
   };
+  /* Live stock from the Google Sheet "Inventory" tab (through the same Apps Script URL as orders).
+     Never blocks or breaks the site: if it is slow or fails, products.json values are used. */
+  var invCache = null;
+  LS.loadInventory = function (data) {
+    if (invCache) return invCache;
+    var url = LS.cfg && LS.cfg.orderEndpoint;
+    if (!url || LS.cfg.inventorySync === false) { invCache = Promise.resolve(data); return invCache; }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, 5000);
+    invCache = fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=inventory', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok !== true || !j.items) return data;
+        Object.keys(j.items).forEach(function (sku) {
+          var v = data.bySku[sku], it = j.items[sku];
+          if (!v || !it) return;
+          v.stock = typeof it.stock === 'number' ? it.stock : null;
+          if (AV[it.availability]) v.availability = it.availability;
+        });
+        data.inventoryLive = true;
+        return data;
+      })
+      .catch(function () { return data; })
+      .then(function (d) { if (timer) clearTimeout(timer); return d; });
+    return invCache;
+  };
+  /* highest quantity a customer may order for this size */
+  LS.maxQty = function (v) { return v && typeof v.stock === 'number' ? Math.max(0, Math.min(99, v.stock)) : 99; };
+
   LS.showLoadError = function (el) {
     if (el) el.innerHTML = '<div class="notice err"><strong>Products could not be loaded.</strong>' +
       'If you opened this file directly from your computer, run a local server (see README) or use the live website. ' +
@@ -39,7 +68,8 @@
   }
   function availHtml(v) {
     var a = AV[v.availability] || AV.in_stock;
-    return '<span class="avail ' + a.cls + '">' + a.label + '</span>';
+    var few = v.availability === 'in_stock' && typeof v.stock === 'number' && v.stock > 0 && v.stock <= 5 ? ' - only ' + v.stock + ' left' : '';
+    return '<span class="avail ' + a.cls + '">' + a.label + few + '</span>';
   }
   function canBuy(v) { return hasPrice(v) && v.availability !== 'out_of_stock'; }
   LS.canBuy = canBuy;
@@ -196,6 +226,30 @@
     root.querySelectorAll('[data-add-to-cart]').forEach(function (b) {
       if (canBuy(v)) b.removeAttribute('disabled'); else b.setAttribute('disabled', '');
     });
+    var qty = document.getElementById('qty');
+    if (qty) qty.max = Math.max(1, LS.maxQty(v));
+    // keep the Schema.org Product data consistent with the live stock
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function (sc) {
+      try {
+        var j = JSON.parse(sc.textContent);
+        if (j && j['@type'] === 'Product' && j.sku === v.sku && j.offers) {
+          j.offers.availability = 'https://schema.org/' + (AV[v.availability] || AV.in_stock).ld;
+          sc.textContent = JSON.stringify(j);
+        }
+      } catch (e) {}
+    });
+  }
+
+  /* refresh product cards (home, shop) after live stock arrives */
+  function refreshCards(data) {
+    document.querySelectorAll('.product-card[data-sku]').forEach(function (card) {
+      var v = data.bySku[card.getAttribute('data-sku')];
+      if (!v) return;
+      var av = card.querySelector('[data-role=avail]'); if (av) av.innerHTML = availHtml(v);
+      card.querySelectorAll('[data-add-to-cart]').forEach(function (b) {
+        if (canBuy(v)) b.removeAttribute('disabled'); else b.setAttribute('disabled', '');
+      });
+    });
   }
 
   LS.onReady(function () {
@@ -204,6 +258,12 @@
     if (!needs) return;
     LS.loadProducts().then(function (data) {
       initHome(data); initListing(data); initDetail(data); refreshStatic(data);
+      // then apply live stock (if an order endpoint is configured)
+      LS.loadInventory(data).then(function (d) {
+        if (!d.inventoryLive) return;
+        refreshCards(d); refreshStatic(d);
+        if (document.getElementById('product-detail')) initDetail(d);
+      });
     }).catch(function () {
       ['bestsellers', 'collection-tiles', 'product-grid', 'product-detail'].forEach(function (id) {
         var el = document.getElementById(id); if (el) LS.showLoadError(el);

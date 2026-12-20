@@ -297,6 +297,7 @@ def main():
 
     # 4. Merchant feeds
     write_feeds(variant_rows)
+    write_inventory_seed(variant_rows)
     checklist(variant_rows)
 
 def _keep_extra(t):
@@ -365,6 +366,16 @@ def write_feeds(rows):
     x += ["</channel>", "</rss>", ""]
     write("feed/merchant-feed.xml", "\n".join(x))
     print(f"  merchant feed rows: {len(fr)} (sizes without a price are left out)")
+
+def write_inventory_seed(rows):
+    """CSV to import into the 'Inventory' tab of your Google Sheet (see README)."""
+    os.makedirs("docs", exist_ok=True)
+    with open("docs/inventory-seed.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["SKU", "Product", "Size", "Availability", "Stock qty", "Last updated"])
+        for p, v, _ in rows:
+            w.writerow([v["sku"], p["name"], v["size"], v.get("availability", "in_stock"), "", ""])
+    print(f"  inventory seed: docs/inventory-seed.csv ({len(rows)} rows)")
 
 # ------------------------------------------------------------------ launch checklist
 def checklist(rows):

@@ -23,6 +23,7 @@ window.LS_CONFIG = {
   "fullAddress": "0206 kirar Mohallah Bhadugaon Rahatgaom Harda",
   "pinCode": "461228",
   "businessHours": "Monday to Sunday 8 AM - 6 PM",
+  "mapEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4959.044943129199!2d77.32665367637186!3d22.336553779660775!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x397d9b41859b198d%3A0x8735b93b963aaa0!2sLakshmi%20sevai!5e1!3m2!1sen!2sin!4v1798174306099!5m2!1sen!2sin",
 
   // Verified registration numbers only. Leave blank if unsure.
   "registrations": {

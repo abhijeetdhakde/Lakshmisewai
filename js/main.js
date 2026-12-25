@@ -199,7 +199,7 @@
       if (!wf.reportValidity()) return;
       var lines = ['*Wholesale / bulk enquiry - Lakshmi Sevai*',
         'Enquiry type: ' + val(wf, 'type'), 'Name: ' + val(wf, 'name'),
-        'Business name: ' + (val(wf, 'business') || '-'), 'Mobile: ' + val(wf, 'mobile'),
+        'Business name: ' + (val(wf, 'business') || '-'), 'Mobile: ' + val(wf, 'mobile'), 'Email: ' + val(wf, 'email'),
         'City / State: ' + val(wf, 'city'), 'Product(s): ' + (val(wf, 'products') || '-'),
         'Quantity required: ' + val(wf, 'quantity'), 'Details: ' + (val(wf, 'message') || '-')];
       window.open(LS.waLink(lines.join('\n')), '_blank', 'noopener');
@@ -208,7 +208,7 @@
     if (cf) cf.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!cf.reportValidity()) return;
-      var lines = ['*Enquiry - Lakshmi Sevai*', 'Name: ' + val(cf, 'name'), 'Mobile: ' + val(cf, 'mobile'),
+      var lines = ['*Enquiry - Lakshmi Sevai*', 'Name: ' + val(cf, 'name'), 'Mobile: ' + val(cf, 'mobile'), 'Email: ' + val(cf, 'email'),
         'Topic: ' + val(cf, 'topic'), 'Message: ' + val(cf, 'message')];
       window.open(LS.waLink(lines.join('\n')), '_blank', 'noopener');
     });

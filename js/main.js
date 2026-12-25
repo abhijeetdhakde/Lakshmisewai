@@ -140,6 +140,23 @@
     document.querySelectorAll('[data-cfg-address]').forEach(function (el) {
       el.textContent = CFG.fullAddress ? CFG.fullAddress + (CFG.pinCode ? ' - ' + CFG.pinCode : '') : CFG.addressLine;
     });
+    // Free Google Maps link and optional embedded map (no API key needed)
+    var addr = CFG.fullAddress ? CFG.fullAddress + (CFG.pinCode ? ' ' + CFG.pinCode : '') : (CFG.addressLine || '');
+    document.querySelectorAll('[data-directions]').forEach(function (a) {
+      if (addr) a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Lakshmi Sevai, ' + addr);
+    });
+    var box = document.getElementById('map-box');
+    if (box && CFG.mapEmbedUrl) {
+      var raw = String(CFG.mapEmbedUrl), mm = raw.match(/src\s*=\s*"([^"]+)"/);
+      var url = (mm ? mm[1] : raw).trim().replace(/&amp;/g, '&');
+      if (/^https:\/\/www\.google\.com\/maps\/embed\?/.test(url)) {
+        var f = document.createElement('iframe');
+        f.src = url; f.title = 'Map showing the location of Lakshmi Sevai';
+        f.width = '100%'; f.height = '360'; f.style.border = '0'; f.loading = 'lazy';
+        f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+        box.appendChild(f); box.hidden = false;
+      }
+    }
   }
 
   /* ---------- Analytics (only if an ID is configured) ---------- */

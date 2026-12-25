@@ -280,8 +280,8 @@
       failed: '<span class="status-pill err">Submission failed</span>'
     };
     var msg = {
-      received: '<p>Your order request has been recorded. <strong>It is not final until Lakshmi Sevai confirms availability, shipping and payment with you.</strong> Keep your order reference for any follow-up.</p>',
-      local: '<div class="notice warn"><strong>This order has not been sent to the business.</strong>Online order submission is not set up on this website yet. Please send the order on WhatsApp below. A WhatsApp message is an order request, not a confirmed order.</div>',
+      received: '<p>Your order request has been recorded. <strong>It is not final until Lakshmi Sevai confirms availability, shipping and payment with you.</strong> Keep your order reference for any follow-up.</p><p class="muted" style="font-size:.9rem">Please check your email <strong>spam/junk folder</strong> for the confirmation mail and any further updates.</p>',
+       local: '<div class="notice warn"><strong>This order has not been sent to the business.</strong>Online order submission is not set up on this website yet. Please send the order on WhatsApp below. A WhatsApp message is an order request, not a confirmed order.</div>',
       failed: '<div class="notice err"><strong>We could not submit your order online.</strong>' + LS.esc(errMsg || 'Please try again, or send the order on WhatsApp.') + ' Your cart has been kept.</div>'
     };
     var c = order.customer;

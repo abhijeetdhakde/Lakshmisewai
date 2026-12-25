@@ -89,7 +89,7 @@
     chk('name', name.length < 2, 'Please enter your name.');
     chk('mobile', !/^[6-9]\d{9}$/.test(mob), 'Enter a valid 10-digit Indian mobile number.');
     var em = $('email') ? $('email').value.trim() : '';
-    chk('email', em !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em), 'Enter a valid email address, or leave it empty.');
+    chk('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em), 'Please enter a valid email address.');
     if (m.delivery) {
       chk('address', $('address').value.trim().length < 10, 'Please enter your complete delivery address.');
       chk('city', $('city').value.trim().length < 2, 'Please enter your city.');
@@ -259,7 +259,12 @@
       '<tr class="inv-grand"><td>Total</td><td class="r">' + LS.esc(totalTxt) + '</td></tr>' +
       taxLine +
       '<tr class="inv-grand"><td>Balance Due</td><td class="r">' + LS.esc(totalTxt) + '</td></tr>' +
-      '</tbody></table></div></div></div>';
+      '</tbody></table></div></div>' +
+      '<div class="inv-qr"><div class="inv-qr-title">Loved our sevai? Please review us</div><div class="inv-qr-row">' +
+      '<figure><img src="assets/qr/google-profile.jpg" alt="Lakshmi Sevai on Google" width="120"><figcaption>Our Google Business Profile</figcaption></figure>' +
+      '<figure><img src="assets/qr/google-review.png" alt="Review on Google" width="120"><figcaption>Review us on Google</figcaption></figure>' +
+      '<figure><img src="assets/qr/justdial-review.png" alt="Review on JustDial" width="120"><figcaption>Review us on JustDial</figcaption></figure>' +
+      '</div></div></div>';
   }
   function printInvoice() {
     document.body.classList.add('print-invoice');

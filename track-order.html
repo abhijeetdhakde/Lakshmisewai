@@ -70,7 +70,7 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.ok) { show('<div class="notice err">' + esc((j && j.error) || 'Could not check right now.') + '</div>'); return; }
-        if (j.stage === 'cancelled') { show('<div class="notice err"><strong>Order ' + esc(j.orderId) + ' is cancelled.</strong> Please message us on WhatsApp if you have questions.</div>'); return; }
+        if (j.stage === 'cancelled') { show('<div class="notice err"><strong>Order ' + esc(j.orderId) + ' is cancelled.</strong>' + (j.reason ? '<br>Reason: ' + esc(j.reason) : '') + '<br>Please message us on WhatsApp if you have questions.</div>'); return; }
         var idx = 0; STEPS.forEach(function (s, i) { if (s[0] === j.stage) idx = i; });
         var html = '<h2 style="font-size:1.2rem">Order ' + esc(j.orderId) + '</h2><ol class="track-steps" style="list-style:none;padding:0;margin:12px 0">' +
           STEPS.map(function (s, i) {

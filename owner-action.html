@@ -43,10 +43,10 @@
 (function () {
   var q = new URLSearchParams(location.search), box = document.getElementById('oa');
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function call(a) {
+  function call(a, extra) {
     var url = ((window.LS && LS.cfg) || {}).orderEndpoint;
     if (!url) return Promise.reject(new Error('no endpoint'));
-    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=' + a + '&id=' + encodeURIComponent(q.get('id') || '') + '&to=' + encodeURIComponent(q.get('to') || '') + '&k=' + encodeURIComponent(q.get('k') || '')).then(function (r) { return r.json(); });
+    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=' + a + '&id=' + encodeURIComponent(q.get('id') || '') + '&to=' + encodeURIComponent(q.get('to') || '') + '&k=' + encodeURIComponent(q.get('k') || '') + (extra || '')).then(function (r) { return r.json(); });
   }
   function summary(j) {
     return '<p><b>Order ' + esc(j.orderId) + '</b><br>' + esc(j.name) + ', ' + esc(j.mobile) + '<br>Total: Rs ' + esc(j.total) + '<br>Payment: ' + esc(j.payment) + '<br>Current status: ' + esc(j.status) + '</p><pre style="white-space:pre-wrap">' + esc(j.items) + '</pre>';
@@ -55,11 +55,13 @@
   window.addEventListener('load', function () {
     call('orderinfo').then(function (j) {
       if (!j.ok) return fail(j.error || 'This link is not valid.');
-      var note = j.to === 'cancelled' ? ' Stock for tracked items will be added back.' : '';
-      box.innerHTML = summary(j) + '<p>Mark this order as <b>' + esc(j.label) + '</b>?' + note + '</p><button class="btn" type="button" id="go">Yes, mark ' + esc(j.label) + '</button>';
+      var cancel = j.to === 'cancelled';
+      var note = cancel ? ' Stock for tracked items will be added back and the customer is emailed.' : '';
+      var reason = cancel ? '<label for="reason"><b>Reason for cancelling (the customer will read this in the email)</b></label><textarea id="reason" maxlength="400" rows="3" style="width:100%" placeholder="e.g. Sorry, this item is out of stock right now."></textarea>' : '';
+      box.innerHTML = summary(j) + '<p>Mark this order as <b>' + esc(j.label) + '</b>?' + note + '</p>' + reason + '<p></p><button class="btn" type="button" id="go">Yes, mark ' + esc(j.label) + '</button>';
       document.getElementById('go').addEventListener('click', function () {
         this.disabled = true; this.textContent = 'Working\u2026';
-        call('orderdo').then(function (d) {
+        call('orderdo', cancel ? '&reason=' + encodeURIComponent((document.getElementById('reason').value || '').trim()) : '').then(function (d) {
           if (!d.ok) return fail(d.error);
           box.innerHTML = summary(d) + '<p><b>' + esc(d.message) + '</b></p><p><a href="' + esc(d.wa) + '">Open WhatsApp for this customer</a></p>';
         }).catch(function () { fail('Could not reach the order service. Change the Status in the Orders sheet instead.'); });

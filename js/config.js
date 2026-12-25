@@ -18,7 +18,7 @@ window.LS_CONFIG = {
   "phoneDisplay": "+91 88159 17136",
 
   // Unknown details are left blank on purpose. Fill in only what is true.
-  "email": "abhijeetdkde@gmail.com",
+  "email": "lakshamisewai@gmail.com",
   "addressLine": "Bhadugaon, Harda, Madhya Pradesh, India",
   "fullAddress": "0206 kirar Mohallah Bhadugaon Rahatgaom Harda",
   "pinCode": "461228",

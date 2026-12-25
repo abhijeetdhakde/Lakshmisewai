@@ -161,3 +161,24 @@ tools/sync_inventory.py                     pulls stock from your sheet, rebuild
 - Cart prices are always read from `products.json` at the time of ordering; the browser cannot be trusted for prices, so confirm totals when you contact the customer.
 - Pin codes, mobile numbers and required fields are validated in the browser only.
 - The site does not take online payments and never asks for UPI PINs or banking passwords.
+
+## Automatic emails (free, from your Gmail)
+
+The Apps Script (docs/google-apps-script-order-endpoint.gs) can email customers who gave an email address at checkout:
+
+- **Order request received**: instantly.
+- **Confirmed / Dispatched / Delivered**: when you change the Status dropdown in the Orders tab. One email per stage, never twice.
+- **"We miss you"**: checked daily; only customers who ticked the offers box and have not ordered for 45 days.
+- **Offers**: Google Sheet menu "Lakshmi Sevai > Send offer email to customers". Fill the "Offer" tab (B1 subject, B2 message), then confirm. Never sent automatically.
+
+One-time setup: paste the script, run `setupAutomation` once from the Apps Script editor and allow the permissions, then deploy a new version.
+Every marketing email carries an unsubscribe link and goes only to customers whose "Marketing OK" is Yes. Gmail has a daily sending limit; 25 mails a day are always kept for order emails.
+
+
+## Order flow: confirm by email, auto stock, track order
+
+1. Customer places an order request. Stock is reduced right away (reserved). The customer gets "request received" (if they gave an email). You get an email with four links: Confirm / Dispatched / Delivered / Cancel.
+2. Click a link, press the green button on the page that opens. The Status in the Orders sheet changes and the customer is emailed (confirmed / dispatched / delivered). Cancel adds the stock back once and sends no customer mail.
+3. You can also change the Status dropdown in the sheet, or type courier details in the "Tracking info" column. The customer is emailed automatically.
+4. Customers can check progress on `track-order.html` with Order ID + mobile number.
+5. Gmail allows a limited number of mails per day. If it is used up, the page tells you to message the customer on WhatsApp.

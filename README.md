@@ -26,7 +26,7 @@ A static e-commerce website (HTML, CSS, vanilla JavaScript, JSON) for **Lakshmi 
 Run `python3 tools/build.py` any time; it prints what is still missing.
 
 1. **Prices** – `data/products.json`: set `"price"` for every size (a number, e.g. `120`). Until then the site shows "Price on request" and the Add to Cart / Buy Now buttons are disabled. Sizes without a price are left out of the Merchant feed.
-2. **Real product photos** – the images in `assets/products/` and `assets/hero.jpg` are **placeholders**, not photographs. Replace each file with your own photo (square, about 800×800 px, JPG, under 200 KB) and set `"imageIsPlaceholder": false`. Merchant Center will reject placeholder images.
+2. **Real product photos** – the current image files have not been verified as genuine photographs of your actual retail packs. Replace each product image with your own clear, accurate product photo (square, about 800×800 px, JPG, under 200 KB). Do not set `"imageIsPlaceholder": false` until the image is genuinely yours and accurately depicts the product. Do not submit the Merchant Center feed until these photos are replaced or verified.
 3. **Site address** – `js/config.js` → `siteUrl` (see "Deploy"). Then re-run the build.
 4. **Order endpoint** – see "Order endpoint" below. Without it checkout can only hand the order to WhatsApp.
 5. **Payment options** – `js/config.js` → `payments`. Cash on Delivery is **on by default**; set `cashOnDelivery` to `false` if you do not offer it. Add your real `upiId` (and optionally a QR image) to show manual UPI details.

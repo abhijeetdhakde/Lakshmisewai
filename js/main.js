@@ -190,8 +190,38 @@
     }).catch(function () {});
   }
 
-  /* ---------- Enquiry forms -> WhatsApp ---------- */
+  /* ---------- Enquiry forms: saved + emailed (fallback: WhatsApp) ---------- */
   function val(form, name) { var el = form.elements[name]; return el ? String(el.value || '').trim() : ''; }
+  function submitEnquiry(form, kind, fields, waLines) {
+    var btn = form.querySelector('button[type=submit]'), label = btn ? btn.textContent : '';
+    var waUrl = LS.waLink(waLines.join('\n'));
+    function fallback(msg) {
+      var d = document.createElement('div'); d.className = 'notice err'; d.style.marginTop = '12px';
+      d.innerHTML = LS.esc(msg) + ' <a class="btn wa sm" target="_blank" rel="noopener" href="' + waUrl + '">Send on WhatsApp instead</a>';
+      var old = form.querySelector('.enq-msg'); if (old) old.remove();
+      d.className += ' enq-msg'; form.appendChild(d);
+    }
+    if (!CFG.orderEndpoint) { window.open(waUrl, '_blank', 'noopener'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending\u2026'; }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl && setTimeout(function () { ctrl.abort(); }, 20000);
+    fields.kind = 'enquiry'; fields.form = kind;
+    fetch(CFG.orderEndpoint, { method: 'POST', body: JSON.stringify(fields), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok !== true) throw new Error((j && j.error) || 'Could not send.');
+        form.innerHTML = '<h2 style="font-size:1.4rem">Thank you, ' + LS.esc(fields.name) + '</h2>' +
+          '<p><span class="status-pill ok">Enquiry received</span> &nbsp; Reference: <span class="copy-id">' + LS.esc(j.enquiryId) + '</span></p>' +
+          '<p>We have emailed a confirmation to <strong>' + LS.esc(fields.email) + '</strong> (please also check your spam folder). We will contact you shortly.</p>' +
+          '<p><a class="btn wa" target="_blank" rel="noopener" href="' + waUrl + '">Also message us on WhatsApp</a></p>';
+        window.scrollTo(0, Math.max(0, form.getBoundingClientRect().top + window.pageYOffset - 100));
+      })
+      .catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = label; }
+        fallback((err && err.name === 'AbortError') ? 'This is taking too long.' : (err && err.message) || 'We could not send your enquiry online.');
+      })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
   function initForms() {
     var wf = document.getElementById('wholesale-form');
     if (wf) wf.addEventListener('submit', function (e) {
@@ -202,7 +232,8 @@
         'Business name: ' + (val(wf, 'business') || '-'), 'Mobile: ' + val(wf, 'mobile'), 'Email: ' + val(wf, 'email'),
         'City / State: ' + val(wf, 'city'), 'Product(s): ' + (val(wf, 'products') || '-'),
         'Quantity required: ' + val(wf, 'quantity'), 'Details: ' + (val(wf, 'message') || '-')];
-      window.open(LS.waLink(lines.join('\n')), '_blank', 'noopener');
+      submitEnquiry(wf, 'wholesale', { type: val(wf, 'type'), name: val(wf, 'name'), business: val(wf, 'business'), mobile: val(wf, 'mobile'),
+        email: val(wf, 'email'), city: val(wf, 'city'), products: val(wf, 'products'), quantity: val(wf, 'quantity'), message: val(wf, 'message') }, lines);
     });
     var cf = document.getElementById('contact-form');
     if (cf) cf.addEventListener('submit', function (e) {
@@ -210,7 +241,7 @@
       if (!cf.reportValidity()) return;
       var lines = ['*Enquiry - Lakshmi Sevai*', 'Name: ' + val(cf, 'name'), 'Mobile: ' + val(cf, 'mobile'), 'Email: ' + val(cf, 'email'),
         'Topic: ' + val(cf, 'topic'), 'Message: ' + val(cf, 'message')];
-      window.open(LS.waLink(lines.join('\n')), '_blank', 'noopener');
+      submitEnquiry(cf, 'contact', { name: val(cf, 'name'), mobile: val(cf, 'mobile'), email: val(cf, 'email'), topic: val(cf, 'topic'), message: val(cf, 'message') }, lines);
     });
   }
 

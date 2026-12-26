@@ -51,10 +51,51 @@
   function summary(j) {
     return '<p><b>Order ' + esc(j.orderId) + '</b><br>' + esc(j.name) + ', ' + esc(j.mobile) + '<br>Total: Rs ' + esc(j.total) + '<br>Payment: ' + esc(j.payment) + '<br>Current status: ' + esc(j.status) + '</p><pre style="white-space:pre-wrap">' + esc(j.items) + '</pre>';
   }
+  function timeline(h, names) {
+    if (!h) return '';
+    return '<ul style="list-style:none;padding:0;margin:10px 0">' + names.map(function (n) {
+      var d = h[n[0]];
+      return '<li style="padding:3px 0;' + (d ? 'color:#1B5E20;font-weight:700' : 'color:#888') + '">' + (d ? '\u2705 ' : '\u26AA ') + n[1] + ': ' + (d ? esc(d) : '\u2014') + '</li>';
+    }).join('') + '</ul>';
+  }
+  var ORDER_STEPS = [['received', 'Received'], ['confirmed', 'Confirmed'], ['dispatched', 'Dispatched'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
+  var ENQ_STEPS = [['received', 'Received'], ['accepted', 'Accepted'], ['declined', 'Declined']];
+  function lockedBox(j, sum, steps) {
+    box.innerHTML = sum(j) + '<div class="notice"><strong>' + esc(j.lockMsg) + '</strong></div>' + timeline(j.history, steps) +
+      '<p><a href="' + esc(j.wa) + '">Open WhatsApp for this customer</a></p>';
+  }
   function fail(m) { box.innerHTML = '<div class="notice err">' + esc(m) + '</div>'; }
+  function enqFlow() {
+    var qs = '&id=' + encodeURIComponent(q.get('id') || '') + '&to=' + encodeURIComponent(q.get('to') || '') + '&k=' + encodeURIComponent(q.get('k') || '');
+    var url = ((window.LS && LS.cfg) || {}).orderEndpoint;
+    function ecall(a, extra) { return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'action=' + a + qs + (extra || '')).then(function (r) { return r.json(); }); }
+    function esum(j) {
+      return '<p><b>Enquiry ' + esc(j.id) + '</b> (' + esc(j.type) + ')<br>' + esc(j.name) + ', ' + esc(j.mobile) + '<br>' + esc(j.email) +
+        (j.business ? '<br>Business: ' + esc(j.business) : '') + (j.city ? '<br>' + esc(j.city) : '') +
+        '<br>Subject: ' + esc(j.subject) + (j.products ? '<br>Products: ' + esc(j.products) : '') + (j.quantity ? '<br>Quantity: ' + esc(j.quantity) : '') +
+        '<br>Current status: ' + esc(j.status) + '</p><pre style="white-space:pre-wrap">' + esc(j.message) + '</pre>';
+    }
+    ecall('enqinfo').then(function (j) {
+      if (!j.ok) return fail(j.error || 'This link is not valid.');
+      if (j.locked) return lockedBox(j, esum, ENQ_STEPS);
+      var acc = j.to === 'accepted';
+      box.innerHTML = esum(j) + '<p>Mark this enquiry as <b>' + esc(j.label) + '</b>? The customer is emailed.</p>' +
+        '<label for="note"><b>' + (acc ? 'Note for the customer (optional, e.g. price, when you will call)' : 'Reason for the customer (optional)') + '</b></label>' +
+        '<textarea id="note" maxlength="600" rows="3" style="width:100%"></textarea><p></p><button class="btn" type="button" id="go">Yes, mark ' + esc(j.label) + '</button>';
+      document.getElementById('go').addEventListener('click', function () {
+        this.disabled = true; this.textContent = 'Working\u2026';
+        ecall('enqdo', '&note=' + encodeURIComponent((document.getElementById('note').value || '').trim())).then(function (d) {
+          if (!d.ok) return fail(d.error);
+          box.innerHTML = esum(d) + '<p><b>' + esc(d.message) + '</b></p>' + timeline(d.history, ENQ_STEPS) + '<p><a href="' + esc(d.wa) + '">Open WhatsApp for this customer</a></p>';
+        }).catch(function () { fail('Could not reach the service. Change the Status in the Enquiries sheet instead.'); });
+      });
+    }).catch(function () { fail('Could not reach the service. Please try again.'); });
+  }
   window.addEventListener('load', function () {
+    if (q.get('kind') === 'enq') return enqFlow();
     call('orderinfo').then(function (j) {
       if (!j.ok) return fail(j.error || 'This link is not valid.');
+      if (j.locked) return lockedBox(j, summary, ORDER_STEPS);
       var cancel = j.to === 'cancelled';
       var note = cancel ? ' Stock for tracked items will be added back and the customer is emailed.' : '';
       var reason = cancel ? '<label for="reason"><b>Reason for cancelling (the customer will read this in the email)</b></label><textarea id="reason" maxlength="400" rows="3" style="width:100%" placeholder="e.g. Sorry, this item is out of stock right now."></textarea>' : '';
@@ -63,7 +104,7 @@
         this.disabled = true; this.textContent = 'Working\u2026';
         call('orderdo', cancel ? '&reason=' + encodeURIComponent((document.getElementById('reason').value || '').trim()) : '').then(function (d) {
           if (!d.ok) return fail(d.error);
-          box.innerHTML = summary(d) + '<p><b>' + esc(d.message) + '</b></p><p><a href="' + esc(d.wa) + '">Open WhatsApp for this customer</a></p>';
+          box.innerHTML = summary(d) + '<p><b>' + esc(d.message) + '</b></p>' + timeline(d.history, ORDER_STEPS) + '<p><a href="' + esc(d.wa) + '">Open WhatsApp for this customer</a></p>';
         }).catch(function () { fail('Could not reach the order service. Change the Status in the Orders sheet instead.'); });
       });
     }).catch(function () { fail('Could not reach the order service. Please try again.'); });

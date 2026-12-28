@@ -9,9 +9,9 @@ window.LS_CONFIG = {
   "siteName": "Lakshmi Sevai",
 
   // Final public address of the website, with no trailing slash.
-  // GitHub Pages example: https://YOUR-USERNAME.github.io/lakshmi-sevai
+  // GitHub Pages example: https://lakshmisewai.online
   // Custom domain example: https://www.yourdomain.in
-  "siteUrl": "https://abhijeetdhakde.github.io/Lakshmisewai/",
+  "siteUrl": "https://lakshmisewai.online",
 
   // WhatsApp number in international format, digits only.
   "whatsappNumber": "918815917136",

@@ -4,4 +4,4 @@ Disallow: /cart.html
 Disallow: /checkout.html
 Disallow: /product.html
 
-Sitemap: https://abhijeetdhakde.github.io/Lakshmisewai/sitemap.xml
+Sitemap: https://lakshmisewai.online/sitemap.xml

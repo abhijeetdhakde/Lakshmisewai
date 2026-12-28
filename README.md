@@ -102,7 +102,7 @@ This is Google's own review of a new merchant's inventory ("Wait for Google to v
 1. Create a GitHub account and a **new public repository**, e.g. `lakshmi-sevai`.
 2. Upload the **contents** of this folder (so `index.html` is at the top level of the repository). Use *Add file → Upload files*, or git.
 3. Repository **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, folder `/ (root)`. Save.
-4. After about a minute the site is live at `https://YOUR-USERNAME.github.io/lakshmi-sevai/`.
+4. After about a minute the site is live at `https://lakshmisewai.online/`.
 5. Open `js/config.js`, set `siteUrl` to that exact address (no trailing slash), run `python3 tools/build.py`, and upload the changed files. This fixes canonical URLs, sitemap, robots.txt and the Merchant feed.
 
 All links are relative, so the same files work on the GitHub URL and on a custom domain.
